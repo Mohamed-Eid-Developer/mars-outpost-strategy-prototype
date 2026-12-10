@@ -503,6 +503,28 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--orange); o
 .boot-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--bg); color: var(--subtle); font-family: var(--font-geist-mono),monospace; font-size: 9px; letter-spacing: .15em; }
 .boot-mark { color: var(--orange); animation: spin 5s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.auth-screen { min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 28px 18px; background: radial-gradient(ellipse at 50% 0%,rgba(34,48,54,.52),transparent 58%),var(--bg); }
+.auth-panel { width: min(100%,430px); padding: clamp(26px,6vw,44px); border: 1px solid var(--border); background: rgba(16,24,30,.94); box-shadow: 0 24px 90px rgba(0,0,0,.28); }
+.auth-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 42px; color: var(--text); font-size: 11px; font-weight: 800; letter-spacing: .13em; text-decoration: none; }
+.auth-brand small { display: block; margin-top: 3px; color: var(--subtle); font-family: var(--font-geist-mono),monospace; font-size: 7px; font-weight: 500; letter-spacing: .16em; }
+.auth-brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(239,121,72,.6); color: var(--orange); font-family: var(--font-geist-mono),monospace; font-size: 16px; transform: rotate(-8deg); }
+.auth-panel h1 { margin: 11px 0 9px; color: var(--text); font-size: clamp(28px,7vw,36px); font-weight: 500; letter-spacing: -.05em; line-height: 1.14; }
+.auth-panel h1 em { color: var(--orange); font-style: normal; }
+.auth-intro { margin: 0; color: var(--subtle); font-size: 12px; line-height: 1.7; }
+.auth-form { display: flex; flex-direction: column; gap: 17px; margin-top: 27px; }
+.auth-form label { display: flex; flex-direction: column; gap: 7px; color: #c9d0cd; font-family: var(--font-geist-mono),monospace; font-size: 9px; letter-spacing: .08em; }
+.auth-form input { width: 100%; min-height: 43px; padding: 0 12px; border: 1px solid var(--border); border-radius: 2px; background: #0b1116; color: var(--text); font-family: var(--font-sans),sans-serif; font-size: 13px; letter-spacing: normal; }
+.auth-form input:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.auth-submit { width: 100%; min-height: 46px; justify-content: space-between; margin-top: 4px; padding: 0 15px; font-size: 9px; }
+.auth-submit span { font-size: 17px; font-weight: 400; }
+.auth-error { margin: -3px 0 0; color: var(--orange); font-size: 11px; }
+.auth-switch { margin: 22px 0 0; color: var(--subtle); font-size: 11px; text-align: center; }
+.auth-switch a { color: var(--text); font-weight: 600; text-underline-offset: 3px; }
+.auth-foot { display: flex; align-items: center; gap: 8px; margin-top: 31px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--subtle); font-family: var(--font-geist-mono),monospace; font-size: 7px; letter-spacing: .09em; }
+.auth-foot .signal-dot { width: 5px; height: 5px; background: #a4c4b4; }
+.account-signout { min-height: 32px; padding: 0 11px; font-size: 8px; }
+.local-tag { white-space: nowrap; }
+@media (max-width: 520px) { .auth-screen { align-items: flex-start; padding-top: 8vh; } .auth-panel { padding: 25px 21px; } .auth-brand { margin-bottom: 33px; } .settings-row { gap: 9px; } .settings-row > div small { line-height: 1.45; } .local-tag { font-size: 6px; } }
 
 @media (min-width: 1600px) { .game-grid { grid-template-columns: minmax(0,1fr) 320px; } .page-wrap { padding-right: 48px; padding-left: 48px; } }
 @media (max-width: 1120px) { .main-area { margin-left: 210px; } .sidebar { width: 210px; } .page-wrap { padding-right: 24px; padding-left: 24px; } .game-grid { grid-template-columns: minmax(0,1fr) 270px; } .action-grid { grid-template-columns: 1fr; } .action-card { align-items: center; } .action-copy > small { min-height: 0; } .resource-tile { padding: 10px 9px 8px; } .resource-reading > b { font-size: 21px; } }
