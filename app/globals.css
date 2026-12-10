@@ -102,6 +102,91 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--orange); o
 .landing-art { background-image: url('/mars-outpost.png'); background-size: cover; background-position: center 54%; animation: land-zoom 28s ease-out both; }
 .landing-overlay { background: linear-gradient(90deg, rgba(8,13,18,.97) 0%, rgba(8,13,18,.84) 37%, rgba(8,13,18,.28) 74%, rgba(8,13,18,.16) 100%),linear-gradient(0deg, rgba(8,13,18,.82), transparent 35%,rgba(8,13,18,.2)); }
 @keyframes land-zoom { from { transform: scale(1.035); } to { transform: scale(1); } }
+
+/* Public ARES launch experience */
+.ares-landing { --ares-ink: #080d12; --ares-surface: #10181e; --ares-copy: #edf0ec; --ares-muted: #aab4b5; --ares-accent: #ef7948; background: var(--ares-ink); color: var(--ares-copy); }
+.ares-hero { min-height: min(850px,100svh); min-height: max(700px,100svh); position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; background: var(--ares-ink); }
+.ares-hero-art, .ares-hero-shade { position: absolute; inset: 0; z-index: -1; }
+.ares-hero-art { background: url('/ares-mars-landing.png') center 48%/cover no-repeat; animation: land-zoom 26s ease-out both; }
+.ares-hero-shade { background: linear-gradient(90deg,rgba(8,13,18,.96) 0%,rgba(8,13,18,.85) 32%,rgba(8,13,18,.39) 60%,rgba(8,13,18,.12) 100%),linear-gradient(0deg,rgba(8,13,18,.86) 0%,transparent 32%,rgba(8,13,18,.26) 100%); }
+.ares-nav { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 clamp(22px,6vw,88px); border-bottom: 1px solid rgba(230,235,235,.13); background: rgba(8,13,18,.26); }
+.ares-brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ares-copy); text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .13em; }
+.ares-brand > span:last-child { display: flex; flex-direction: column; gap: 4px; }
+.ares-brand small { color: var(--ares-muted); font-family: var(--font-geist-mono),monospace; font-size: 8px; font-weight: 500; letter-spacing: .2em; }
+.ares-brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border: 1px solid rgba(239,121,72,.6); color: var(--ares-accent); transform: rotate(-8deg); }
+.ares-nav-status, .ares-nav-link { display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-geist-mono),monospace; font-size: 9px; letter-spacing: .09em; }
+.ares-nav-status { color: #c0c9c6; }
+.ares-nav-status .badge-dot { width: 5px; height: 5px; }
+.ares-nav-link { color: #e1e5e1; text-decoration: none; transition: color .2s; }
+.ares-nav-link:hover { color: var(--ares-accent); }
+.ares-hero-copy { width: min(740px,72%); margin: auto 0; padding: 38px 0 66px clamp(24px,9vw,140px); animation: rise-in .8s ease both; }
+.ares-hero-copy h1 { margin: 19px 0 12px; font-size: clamp(46px,5.8vw,76px); font-weight: 550; letter-spacing: -.065em; line-height: .96; }
+.ares-hero-copy h1 span { color: #f3f2ec; white-space: nowrap; }
+.ares-tagline { margin: 0 0 10px; color: #e8a07e; font-size: clamp(17px,1.8vw,21px); font-weight: 500; line-height: 1.45; }
+.ares-description { max-width: 450px; margin: 0; color: #c0c6c3; font-size: 13px; line-height: 1.65; }
+.ares-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 21px; }
+.ares-start { min-height: 52px; gap: 12px; box-shadow: 0 0 25px rgba(239,121,72,.2); text-decoration: none; transition: transform .2s,box-shadow .2s,background .2s; }
+.ares-start:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(239,121,72,.4); }
+.ares-explore { min-height: 52px; text-decoration: none; }
+.ares-transmission { display: flex; align-items: center; gap: 8px; margin-top: 35px; color: #a2adaa; font-family: var(--font-geist-mono),monospace; font-size: 8px; letter-spacing: .1em; }
+.ares-transmission b { color: var(--ares-accent); font-weight: 500; }
+.ares-hero-caption { position: absolute; right: 5%; bottom: 74px; display: flex; align-items: flex-end; gap: 28px; color: rgba(222,226,220,.75); font-family: var(--font-geist-mono),monospace; font-size: 8px; line-height: 1.7; letter-spacing: .1em; }
+.ares-hero-caption span:last-child { text-align: right; }
+.ares-scroll-cue { position: absolute; bottom: 22px; left: 50%; display: flex; align-items: center; gap: 10px; transform: translateX(-50%); color: rgba(230,235,232,.58); font-family: var(--font-geist-mono),monospace; font-size: 8px; letter-spacing: .14em; text-decoration: none; }
+.ares-scroll-cue span { width: 1px; height: 18px; background: var(--ares-accent); }
+.ares-features { padding: 98px clamp(22px,8vw,120px) 26px; background: #080d12; scroll-margin-top: 12px; }
+.ares-features-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; max-width: 1260px; margin: 0 auto 32px; }
+.ares-features-heading h2 { margin: 8px 0 0; font-size: clamp(28px,4vw,44px); font-weight: 500; letter-spacing: -.045em; }
+.ares-features-heading > p { max-width: 320px; margin: 0 0 5px; color: #aab4b5; font-size: 12px; line-height: 1.7; }
+.ares-feature-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; max-width: 1260px; margin: 0 auto; }
+.ares-feature-card { min-height: 320px; position: relative; display: flex; align-items: flex-end; overflow: hidden; border: 1px solid rgba(151,165,169,.18); background: #10181e; }
+.ares-feature-art { position: absolute; inset: 0; background-image: linear-gradient(0deg,rgba(8,13,18,.96),rgba(8,13,18,.04) 85%),url('/ares-mars-landing.png'); background-size: cover; transition: transform .7s ease; }
+.ares-feature-card:hover .ares-feature-art { transform: scale(1.045); }
+.feature-exploration .ares-feature-art { background-position: center,65% 56%; }
+.feature-astronaut .ares-feature-art { background-position: center,90% 50%; }
+.feature-control .ares-feature-art { background-position: center,35% 68%; }
+.ares-feature-content { position: relative; width: 100%; padding: 19px 20px 21px; }
+.ares-feature-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 52px; color: rgba(239,240,236,.8); font-family: var(--font-geist-mono),monospace; font-size: 8px; letter-spacing: .12em; }
+.ares-feature-top svg { color: var(--ares-accent); }
+.ares-feature-content h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; letter-spacing: .08em; }
+.ares-feature-content p { max-width: 300px; margin: 0; color: #b1bbb8; font-size: 11px; line-height: 1.7; }
+.ares-footer { display: flex; justify-content: space-between; gap: 14px; max-width: 1260px; margin: 42px auto 0; padding: 18px 0 5px; border-top: 1px solid rgba(151,165,169,.15); color: #85939a; font-family: var(--font-geist-mono),monospace; font-size: 8px; letter-spacing: .11em; }
+.ares-footer b { color: var(--ares-accent); font-weight: 500; }
+@media (max-width: 760px) {
+  .ares-hero { min-height: 760px; min-height: max(760px,100svh); }
+  .ares-hero-art { background-position: 63% center; }
+  .ares-hero-shade { background: linear-gradient(90deg,rgba(8,13,18,.94),rgba(8,13,18,.75) 52%,rgba(8,13,18,.28)),linear-gradient(0deg,rgba(8,13,18,.84),transparent 45%,rgba(8,13,18,.35)); }
+  .ares-nav { min-height: 68px; padding: 0 20px; }
+  .ares-nav-status { display: none; }
+  .ares-nav-link { font-size: 8px; }
+  .ares-hero-copy { width: 100%; margin: auto 0; padding: 70px 24px 100px; }
+  .ares-hero-copy h1 { font-size: clamp(44px,12vw,72px); }
+  .ares-hero-copy h1 span { white-space: normal; }
+  .ares-description { max-width: 410px; }
+  .ares-hero-caption { right: 22px; bottom: 72px; font-size: 7px; }
+  .ares-scroll-cue { left: 24px; transform: none; font-size: 7px; }
+  .ares-features { padding: 70px 20px 22px; }
+  .ares-features-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .ares-feature-grid { grid-template-columns: 1fr; }
+  .ares-feature-card { min-height: 285px; }
+  .ares-feature-top { margin-bottom: 40px; }
+  .ares-footer { flex-direction: column; margin-top: 30px; }
+}
+@media (max-width: 420px) {
+  .ares-brand { font-size: 10px; }
+  .ares-brand-mark { width: 31px; height: 31px; }
+  .ares-nav-link { gap: 5px; font-size: 7px; }
+  .mission-badge { font-size: 7px; }
+  .ares-actions { align-items: stretch; flex-direction: column; max-width: 300px; }
+  .ares-actions > * { justify-content: center; }
+  .ares-transmission { flex-wrap: wrap; font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ares-hero-art, .ares-hero-copy { animation: none; }
+  .ares-feature-art, .ares-start { transition: none; }
+  html { scroll-behavior: auto; }
+}
+html { scroll-behavior: smooth; }
 .landing-copy { position: relative; z-index: 1; width: min(650px,65%); padding: 78px 0 66px 8.5%; animation: rise-in .7s ease both; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .mission-badge { display: inline-flex; align-items: center; gap: 9px; padding: 7px 10px; border: 1px solid rgba(229,235,232,.22); color: #c0c9c6; font-family: var(--font-geist-mono),monospace; font-size: 8px; letter-spacing: .12em; }
