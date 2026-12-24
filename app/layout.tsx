@@ -7,8 +7,8 @@ const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
-  title: 'ARES: Mission Control — Your Mission Begins Here',
-  description: 'Beyond Earth. Beyond Limits. Step into the life of an astronaut, explore unknown planets, and build your legacy among the stars.',
+  title: 'ARES: Mission Control — Mars, 2041',
+  description: 'Survive the first night on Mars. Repair life support, restore colony power, and build a future on the red planet.',
   generator: 'v0.app',
   icons: {
     icon: [

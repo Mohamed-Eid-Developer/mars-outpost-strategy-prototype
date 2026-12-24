@@ -8,8 +8,10 @@ import { Activity, AlertTriangle, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUp
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from 'recharts'
 import { authClient } from '@/lib/auth-client'
 import { capped, createMission, currentLevel, failReason, HISTORICAL_RUNS, INITIAL_RESOURCES, LEVELS, snapshot, type EventKind, type MissionEvent, type MissionRun, type MissionState, type Point, type ResourceKey, type ResourceSet } from '@/lib/mission'
+import { migrateMissionState } from '@/lib/ares-simulation'
+import { AresBriefing, AresColony, AresFirstPlayable } from '@/components/ares-first-playable'
 
-type Screen = 'menu' | 'briefing' | 'game' | 'dashboard' | 'campaign' | 'history' | 'settings' | 'ending'
+type Screen = 'menu' | 'briefing' | 'game' | 'exploration' | 'colony' | 'dashboard' | 'campaign' | 'history' | 'settings' | 'ending'
 type Notice = { title: string; text: string; tone?: 'warn' | 'good' }
 type SavePayload = { mission: MissionState | null; screen: Screen; audio: boolean; difficulty: string }
 type SaveResponse = { payload: SavePayload | null }
@@ -59,7 +61,7 @@ export default function MissionOutpost() {
     if (hydrated.current || (loadingSave && !loadError)) return
     hydrated.current = true
     if (cloudSave?.payload) {
-      setMission(cloudSave.payload.mission)
+      setMission(cloudSave.payload.mission ? migrateMissionState(cloudSave.payload.mission) : null)
       setScreen(cloudSave.payload.screen)
       setAudio(cloudSave.payload.audio)
       setDifficulty(cloudSave.payload.difficulty)
@@ -92,7 +94,7 @@ export default function MissionOutpost() {
     router.replace('/sign-in')
     router.refresh()
   }
-  const begin = useCallback((goToBriefing = false) => { setMission(createMission()); setAnalyticsRun(null); setScreen(goToBriefing ? 'briefing' : 'game') }, [])
+  const begin = useCallback((goToBriefing = false) => { setMission(createMission()); setAnalyticsRun(null); setScreen(goToBriefing ? 'briefing' : 'exploration') }, [])
   const updateMission = useCallback((mutate: (current: MissionState) => MissionState) => setMission((current) => current ? mutate(current) : current), [])
   const markEnded = (state: MissionState): MissionState => {
     const reason = failReason(state.resources)
@@ -178,10 +180,12 @@ export default function MissionOutpost() {
     {screen !== 'menu' && <SideNav screen={screen} navigate={navigate} mobileNav={mobileNav} close={() => setMobileNav(false)} />}
     <main className={`main-area ${screen === 'menu' ? 'main-menu' : ''}`}>
       <Header mission={mission} screen={screen} navigate={navigate} onMenu={() => setMobileNav(!mobileNav)} />
-      {screen === 'menu' && <Landing hasSave={hasSave} onStart={() => begin(true)} onContinue={() => navigate(mission?.status === 'active' ? 'game' : 'ending')} onBriefing={() => navigate('briefing')} onStats={() => navigate('dashboard')} />}
-      {screen === 'briefing' && <Briefing onStart={() => { if (!mission || mission.status !== 'active') begin(); else navigate('game') }} onBack={() => navigate('menu')} />}
+      {screen === 'menu' && <Landing hasSave={hasSave} onStart={() => begin(true)} onContinue={() => navigate(mission?.status === 'active' ? 'exploration' : 'ending')} onBriefing={() => navigate('briefing')} onStats={() => navigate('dashboard')} />}
+      {screen === 'briefing' && <AresBriefing onStart={() => { if (!mission || mission.status !== 'active') begin(); navigate('exploration') }} onBack={() => navigate('menu')} />}
+      {screen === 'exploration' && mission && <AresFirstPlayable mission={mission} onUpdate={updateMission} onNavigate={navigate} onPause={() => updateMission((m) => ({ ...m, paused: !m.paused }))} />}
+      {screen === 'colony' && mission && <AresColony mission={mission} onUpdate={updateMission} onNavigate={navigate} />}
       {screen === 'game' && mission && <Game mission={mission} onAction={performAction} onAdvance={advanceDay} onPowerSaving={toggleSaving} onTrigger={triggerEvent} onNavigate={navigate} onPause={() => updateMission((m) => ({ ...m, paused: !m.paused }))} />}
-      {screen === 'game' && !mission && <EmptyMission onStart={() => navigate('briefing')} />}
+      {(screen === 'game' || screen === 'exploration' || screen === 'colony') && !mission && <EmptyMission onStart={() => navigate('briefing')} />}
       {screen === 'dashboard' && <Dashboard mission={mission} run={dataRun} selected={analyticsRun?.id ?? 'current'} onSelect={(id) => setAnalyticsRun(id === 'current' ? null : HISTORICAL_RUNS.find((run) => run.id === id) ?? null)} />}
       {screen === 'campaign' && <Campaign mission={mission} onStart={() => mission ? navigate('game') : navigate('briefing')} />}
       {screen === 'history' && <HistoryPage runs={currentRun ? [currentRun, ...HISTORICAL_RUNS] : HISTORICAL_RUNS} onInspect={(run) => { setAnalyticsRun(run.id === mission?.id ? null : run); navigate('dashboard') }} onStart={() => navigate('briefing')} />}
@@ -196,17 +200,17 @@ export default function MissionOutpost() {
 function missionToRun(m: MissionState): MissionRun { return { id: m.id, startedAt: m.startedAt, endedAt: m.startedAt, day: m.day, crew: m.crew, status: m.status === 'completed' ? 'COMPLETED' : m.status === 'failed' ? 'FAILED' : 'ACTIVE', reason: m.failureReason, resources: m.resources, points: m.points, events: m.events, powerUsed: m.powerUsed, powerSaved: m.powerSaved, emergencies: m.emergencies, xp: m.xp } }
 
 function Header({ mission, screen, navigate, onMenu }: { mission: MissionState | null; screen: Screen; navigate: (s: Screen) => void; onMenu: () => void }) {
-  const title: Record<Screen, string> = { menu: 'MISSION CONTROL', briefing: 'MISSION PREPARATION', game: 'LIVE OPERATION', dashboard: 'MISSION TELEMETRY', campaign: 'CAMPAIGN MAP', history: 'MISSION ARCHIVE', settings: 'SYSTEM CONFIGURATION', ending: 'MISSION DEBRIEF' }
+  const title: Record<Screen, string> = { menu: 'MISSION CONTROL', briefing: 'MISSION PREPARATION', game: 'OUTPOST MANAGEMENT', exploration: 'ASTRONAUT EXPLORATION', colony: 'COLONY CONTROL', dashboard: 'MISSION TELEMETRY', campaign: 'CAMPAIGN MAP', history: 'MISSION ARCHIVE', settings: 'SYSTEM CONFIGURATION', ending: 'MISSION DEBRIEF' }
   return <header className="topbar"><button className="mobile-menu icon-button" onClick={onMenu} aria-label="Open navigation"><Menu size={18}/></button><div className="topbar-context"><span className="eyebrow">MARS EXPEDITION / <b>{title[screen]}</b></span><span className="topbar-title">{mission && screen !== 'menu' && screen !== 'briefing' ? mission.id : 'ARES // OUTPOST 01'}</span></div><div className="topbar-right"><span className="signal-pill"><span className="signal-dot"/> LINK NOMINAL</span>{mission && <span className="top-day">SOL <b>{fmt(mission.day)}</b><span>/ 30</span></span>}<button className="icon-button top-settings" aria-label="Settings" onClick={() => navigate('settings')}><Cpu size={17}/></button></div></header>
 }
 
 function SideNav({ screen, navigate, mobileNav, close }: { screen: Screen; navigate: (s: Screen) => void; mobileNav: boolean; close: () => void }) {
-  const items: { id: Screen; label: string; Icon: typeof House }[] = [{ id: 'game', label: 'Outpost', Icon: House }, { id: 'campaign', label: 'Campaign', Icon: Crosshair }, { id: 'dashboard', label: 'Telemetry', Icon: BarChart3 }, { id: 'history', label: 'Mission log', Icon: History }]
-  return <><aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}><button className="brand" onClick={() => { navigate('menu'); close() }}><span className="brand-symbol"><Crosshair size={21}/></span><span className="brand-name">MISSION<span>OUTPOST</span></span></button><div className="side-caption">COMMAND</div><nav aria-label="Mission navigation">{items.map(({ id, label, Icon }) => <button key={id} onClick={() => { navigate(id); close() }} className={`nav-link ${screen === id ? 'nav-active' : ''}`}><Icon size={17}/><span>{label}</span>{screen === id && <span className="nav-live"/>}</button>)}</nav><div className="side-bottom"><div className="crew-mini"><div className="crew-avatars"><span>AC</span><span>ML</span><span>+4</span></div><div><b>CREW STATUS</b><small>6 ASTRONAUTS · NOMINAL</small></div></div><button className="nav-link settings-link" onClick={() => { navigate('settings'); close() }}><Cpu size={17}/><span>Settings</span></button><div className="side-footer"><span>ARES PROGRAM</span><span>BUILD 2.4.1 · ACCOUNT SYNC</span></div></div></aside>{mobileNav && <button className="nav-scrim" onClick={close} aria-label="Close navigation"/>}</>
+  const items: { id: Screen; label: string; Icon: typeof House }[] = [{ id: 'exploration', label: 'Mission 01', Icon: Crosshair }, { id: 'colony', label: 'Colony control', Icon: House }, { id: 'game', label: 'Outpost systems', Icon: Cpu }, { id: 'campaign', label: 'Campaign', Icon: Target }, { id: 'dashboard', label: 'Telemetry', Icon: BarChart3 }, { id: 'history', label: 'Mission log', Icon: History }]
+  return <><aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}><button className="brand" onClick={() => { navigate('menu'); close() }}><span className="brand-symbol"><Crosshair size={21}/></span><span className="brand-name">ARES<span>MISSION CONTROL</span></span></button><div className="side-caption">FLIGHT DECK</div><nav aria-label="Mission navigation">{items.map(({ id, label, Icon }) => <button key={id} onClick={() => { navigate(id); close() }} className={`nav-link ${screen === id ? 'nav-active' : ''}`}><Icon size={17}/><span>{label}</span>{screen === id && <span className="nav-live"/>}</button>)}</nav><div className="side-bottom"><div className="crew-mini"><div className="crew-avatars"><span>AC</span><span>ML</span><span>+4</span></div><div><b>ASTRONAUT STATUS</b><small>01 ON SURFACE · ACTIVE</small></div></div><button className="nav-link settings-link" onClick={() => { navigate('settings'); close() }}><Cpu size={17}/><span>Settings</span></button><div className="side-footer"><span>ARES PROGRAM / FLIGHT 01</span><span>2041 · ACCOUNT SYNC</span></div></div></aside>{mobileNav && <button className="nav-scrim" onClick={close} aria-label="Close navigation"/>}</>
 }
 
 function Landing({ hasSave, onStart, onContinue, onBriefing, onStats }: { hasSave: boolean; onStart: () => void; onContinue: () => void; onBriefing: () => void; onStats: () => void }) {
-  return <section className="landing-view"><div className="landing-art"/><div className="landing-overlay"/><div className="landing-copy"><div className="mission-badge"><span className="badge-dot"/> CREWED MARS EXPEDITION <span>—</span> 2041</div><h1>THE RED PLANET<br/>DOESN&apos;T <em>FORGIVE.</em></h1><p>Six lives. Thirty sols. One outpost standing between your crew and the coldest silence in the solar system.</p><div className="landing-actions"><button className="btn-primary btn-large" onClick={onStart}><Play size={16} fill="currentColor"/> BEGIN NEW MISSION <ArrowRight size={16}/></button>{hasSave && <button className="btn-ghost btn-large" onClick={onContinue}><RotateCcw size={15}/> CONTINUE MISSION</button>}</div><div className="landing-secondary"><button onClick={onBriefing}><CircleHelp size={15}/> MISSION BRIEFING <ChevronRight size={14}/></button><button onClick={onStats}><BarChart3 size={15}/> ARCHIVE & ANALYTICS <ChevronRight size={14}/></button></div><div className="landing-foot"><span><Globe2 size={14}/> ELYSIUM PLANITIA · 18.4°N 77.5°E</span><span>MISSION WINDOW <b>30 SOLS</b></span></div></div><div className="landing-mark"><div className="mark-circle"><Crosshair size={22}/></div><span>ARES PROGRAM / FLIGHT 01</span></div><div className="hero-coordinates"><span>FIG 01 / LANDING ZONE</span><span>LAT 18° 24′ 14″ N<br/>LONG 77° 31′ 08″ E</span></div><div className="landing-scroll"><span/> SCROLL TO EXPLORE</div></section>
+  return <section className="landing-view"><div className="landing-art"/><div className="landing-overlay"/><div className="landing-copy"><div className="mission-badge"><span className="badge-dot"/> CREWED MARS EXPEDITION <span>—</span> 2041</div><h1>THE RED PLANET<br/>DOESN&apos;T <em>FORGIVE.</em></h1><p>One astronaut. One failing habitat. The first night on Mars is yours to survive.</p><div className="landing-actions"><button className="btn-primary btn-large" onClick={onStart}><Play size={16} fill="currentColor"/> BEGIN NEW MISSION <ArrowRight size={16}/></button>{hasSave && <button className="btn-ghost btn-large" onClick={onContinue}><RotateCcw size={15}/> CONTINUE MISSION</button>}</div><div className="landing-secondary"><button onClick={onBriefing}><CircleHelp size={15}/> MISSION BRIEFING <ChevronRight size={14}/></button><button onClick={onStats}><BarChart3 size={15}/> ARCHIVE & ANALYTICS <ChevronRight size={14}/></button></div><div className="landing-foot"><span><Globe2 size={14}/> ELYSIUM PLANITIA · 18.4°N 77.5°E</span><span>MISSION WINDOW <b>30 SOLS</b></span></div></div><div className="landing-mark"><div className="mark-circle"><Crosshair size={22}/></div><span>ARES PROGRAM / FLIGHT 01</span></div><div className="hero-coordinates"><span>FIG 01 / LANDING ZONE</span><span>LAT 18° 24′ 14″ N<br/>LONG 77° 31′ 08″ E</span></div><div className="landing-scroll"><span/> SCROLL TO EXPLORE</div></section>
 }
 
 function Briefing({ onStart, onBack }: { onStart: () => void; onBack: () => void }) {
