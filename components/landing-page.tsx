@@ -1,7 +1,9 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, Crosshair, Orbit, Radio, Rocket, ShieldCheck } from 'lucide-react'
+import { ArrowDown, ArrowRight, Crosshair, Orbit, Radio, Rocket, ShieldCheck, RotateCcw } from 'lucide-react'
+import { clearLocalMissionSave, readLocalMissionSave } from '@/lib/local-mission-save'
 
 const features = [
   {
@@ -28,6 +30,20 @@ const features = [
 ]
 
 export default function LandingPage() {
+  const [hasSave, setHasSave] = useState(false)
+  const [status, setStatus] = useState('')
+
+  useEffect(() => {
+    setHasSave(Boolean(readLocalMissionSave()?.mission))
+  }, [])
+
+  const resetProgress = () => {
+    if (!window.confirm('Reset all saved ARES mission progress on this device? This cannot be undone.')) return
+    clearLocalMissionSave()
+    setHasSave(false)
+    setStatus('Saved mission progress has been reset on this device.')
+  }
+
   return (
     <main className="ares-landing">
       <section className="ares-hero" aria-labelledby="hero-title">
@@ -39,7 +55,7 @@ export default function LandingPage() {
             <span>ARES <small>MISSION CONTROL</small></span>
           </Link>
           <div className="ares-nav-status"><span className="badge-dot" /> EXPEDITION SIGNAL ACTIVE</div>
-          <Link className="ares-nav-link" href="/sign-in">COMMAND ACCESS <ArrowRight size={14} /></Link>
+          <Link className="ares-nav-link" href="/mission?new=1">NEW MISSION <ArrowRight size={14} /></Link>
         </header>
 
         <div className="ares-hero-copy">
@@ -48,10 +64,13 @@ export default function LandingPage() {
           <p className="ares-tagline">Beyond Earth. Beyond Limits.<br />Your Mission Begins Here.</p>
           <p className="ares-description">Step into the life of an astronaut. Explore unknown planets, manage your space missions, survive extreme environments, and build your legacy among the stars.</p>
           <div className="ares-actions">
-            <Link className="btn-primary btn-large ares-start" href="/sign-in"><Rocket size={17} /> START MISSION <ArrowRight size={16} /></Link>
+            <Link className="btn-primary btn-large ares-start" href="/mission?new=1"><Rocket size={17} /> START MISSION <ArrowRight size={16} /></Link>
             <a className="btn-ghost btn-large ares-explore" href="#features">EXPLORE THE UNIVERSE <ArrowDown size={15} /></a>
+            {hasSave && <Link className="ares-continue" href="/mission?continue=1"><RotateCcw size={15} /> CONTINUE MISSION</Link>}
+            {hasSave && <button className="ares-reset" type="button" onClick={resetProgress}>RESET PROGRESS</button>}
           </div>
           <div className="ares-transmission"><span className="signal-dot" /> MARS EXPEDITION <b>·</b> ELYSIUM PLANITIA <b>·</b> FLIGHT 01</div>
+          {status && <p className="sr-only" role="status">{status}</p>}
         </div>
 
         <div className="ares-hero-caption" aria-hidden="true"><span>FIG 01 / A NEW WORLD</span><span>18° 24′ 14″ N<br />77° 31′ 08″ E</span></div>

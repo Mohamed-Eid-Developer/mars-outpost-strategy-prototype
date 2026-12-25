@@ -1,36 +1,16 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import useSWR from 'swr'
-import useSWRMutation from 'swr/mutation'
 import { useRouter } from 'next/navigation'
 import { Activity, AlertTriangle, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, BarChart3, BatteryCharging, Check, ChevronRight, CircleHelp, Clock3, Cpu, Crosshair, Database, Flame, Gauge, Globe2, HardDrive, History, House, Leaf, LockKeyhole, Menu, Pause, Play, Radio, RotateCcw, Shield, ShieldAlert, Signal, Sparkles, Sun, Target, Trophy, Utensils, Wind, X, Zap } from 'lucide-react'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from 'recharts'
-import { authClient } from '@/lib/auth-client'
 import { capped, createMission, currentLevel, failReason, HISTORICAL_RUNS, INITIAL_RESOURCES, LEVELS, snapshot, type EventKind, type MissionEvent, type MissionRun, type MissionState, type Point, type ResourceKey, type ResourceSet } from '@/lib/mission'
-import { migrateMissionState } from '@/lib/ares-simulation'
+import { clearLocalMissionSave, readLocalMissionSave, writeLocalMissionSave, type GameScreen, type LocalMissionSave } from '@/lib/local-mission-save'
 import { AresBriefing, AresColony, AresFirstPlayable } from '@/components/ares-first-playable'
 
-type Screen = 'menu' | 'briefing' | 'game' | 'exploration' | 'colony' | 'dashboard' | 'campaign' | 'history' | 'settings' | 'ending'
+type Screen = GameScreen
 type Notice = { title: string; text: string; tone?: 'warn' | 'good' }
-type SavePayload = { mission: MissionState | null; screen: Screen; audio: boolean; difficulty: string }
-type SaveResponse = { payload: SavePayload | null }
-
-async function fetchSave(url: string): Promise<SaveResponse> {
-  const response = await fetch(url, { cache: 'no-store' })
-  if (!response.ok) throw new Error('Could not load your cloud save.')
-  return response.json()
-}
-
-async function persistSave(url: string, { arg }: { arg: SavePayload }) {
-  const response = await fetch(url, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ payload: arg }),
-  })
-  if (!response.ok) throw new Error('Could not sync your latest changes.')
-  return response.json() as Promise<{ ok: boolean }>
-}
+type SavePayload = LocalMissionSave
 
 const resourceMeta: Record<ResourceKey, { label: string; unit: string; Icon: typeof Zap }> = {
   power: { label: 'Power', unit: 'kWh', Icon: Zap }, food: { label: 'Food', unit: 'kg', Icon: Utensils }, lifeSupport: { label: 'Life support', unit: 'O₂', Icon: Wind }, shielding: { label: 'Shielding', unit: 'Sv', Icon: Shield },
@@ -42,59 +22,74 @@ const actionMeta = [
 ]
 const fmt = (n: number) => Math.round(n).toString().padStart(2, '0')
 
-export default function MissionOutpost() {
+export default function MissionOutpost({ resumeMission = false, newMission = false }: { resumeMission?: boolean; newMission?: boolean }) {
   const router = useRouter()
   const [mission, setMission] = useState<MissionState | null>(null)
-  const [screen, setScreen] = useState<Screen>('menu')
+  const [screen, setScreen] = useState<Screen>('briefing')
   const [ready, setReady] = useState(false)
-  const [saveReady, setSaveReady] = useState(false)
+  const [saveStatus, setSaveStatus] = useState('LOADING')
   const [notice, setNotice] = useState<Notice | null>(null)
   const [analyticsRun, setAnalyticsRun] = useState<MissionRun | null>(null)
   const [audio, setAudio] = useState(false)
   const [difficulty, setDifficulty] = useState('Standard')
   const [mobileNav, setMobileNav] = useState(false)
-  const hydrated = useRef(false)
-  const { data: cloudSave, error: loadError, isLoading: loadingSave } = useSWR<SaveResponse>('/api/mission-save', fetchSave, { revalidateOnFocus: false })
-  const { trigger: persist, error: persistError, isMutating } = useSWRMutation<{ ok: boolean }, Error, string, SavePayload>('/api/mission-save', persistSave)
+  const initialized = useRef(false)
 
   useEffect(() => {
-    if (hydrated.current || (loadingSave && !loadError)) return
-    hydrated.current = true
-    if (cloudSave?.payload) {
-      setMission(cloudSave.payload.mission ? migrateMissionState(cloudSave.payload.mission) : null)
-      setScreen(cloudSave.payload.screen)
-      setAudio(cloudSave.payload.audio)
-      setDifficulty(cloudSave.payload.difficulty)
-      setSaveReady(true)
-    } else if (!loadError) {
-      setSaveReady(true)
+    if (initialized.current) return
+    initialized.current = true
+    const saved = readLocalMissionSave()
+    if (saved) {
+      setAudio(saved.audio)
+      setDifficulty(saved.difficulty)
     }
+    if (saved?.mission && (resumeMission || !newMission)) {
+      setMission(saved.mission)
+      const savedScreen = saved.screen === 'menu' || saved.screen === 'briefing'
+        ? saved.mission.status === 'active' ? 'exploration' : 'ending'
+        : saved.screen
+      setScreen(savedScreen)
+      router.replace('/mission')
+    } else {
+      setMission(null)
+      setScreen('briefing')
+    }
+    setSaveStatus(saved ? 'LOCAL SAVE FOUND' : 'READY')
     setReady(true)
-  }, [cloudSave, loadError, loadingSave])
+  }, [newMission, resumeMission, router])
+
   const flash = (title: string, text: string, tone: Notice['tone'] = 'good') => {
     setNotice({ title, text, tone })
     window.setTimeout(() => setNotice((current) => current?.title === title ? null : current), 3000)
   }
   const savePayload = useMemo(() => ({ mission, screen, audio, difficulty }), [mission, screen, audio, difficulty])
   useEffect(() => {
-    if (!saveReady) return
-    const timeout = window.setTimeout(() => { void persist(savePayload).catch(() => undefined) }, 450)
+    if (!ready || !mission) return
+    const timeout = window.setTimeout(() => {
+      const saved = writeLocalMissionSave(savePayload)
+      setSaveStatus(saved ? 'SAVED ON DEVICE' : 'LOCAL STORAGE UNAVAILABLE')
+      if (!saved) flash('Progress could not be saved', 'This browser is blocking local storage. Keep this tab open to preserve your current run.', 'warn')
+    }, 350)
     return () => window.clearTimeout(timeout)
-  }, [persist, savePayload, saveReady])
-  useEffect(() => {
-    if (loadError) flash('Cloud save unavailable', 'Your account save could not be loaded. Changes will not be stored until the connection returns.', 'warn')
-    else if (persistError) flash('Cloud sync interrupted', 'Your latest changes could not be saved. Check the connection and retry.', 'warn')
-  }, [loadError, persistError])
-  const handleSignOut = async () => {
-    const result = await authClient.signOut()
-    if (result.error) {
-      flash('Sign out failed', 'The session could not be closed. Please retry.', 'warn')
-      return
-    }
-    router.replace('/sign-in')
-    router.refresh()
+  }, [mission, ready, savePayload])
+  const resetProgress = () => {
+    if (!window.confirm('Reset all saved ARES mission progress on this device? This cannot be undone.')) return
+    clearLocalMissionSave()
+    setMission(null)
+    setAudio(false)
+    setDifficulty('Standard')
+    setAnalyticsRun(null)
+    setScreen('briefing')
+    setSaveStatus('PROGRESS RESET')
+    router.replace('/mission?new=1')
+    flash('Progress reset', 'A new mission briefing is ready on this device.')
   }
-  const begin = useCallback((goToBriefing = false) => { setMission(createMission()); setAnalyticsRun(null); setScreen(goToBriefing ? 'briefing' : 'exploration') }, [])
+  const begin = useCallback((goToBriefing = false) => {
+    setMission(createMission())
+    setAnalyticsRun(null)
+    setScreen(goToBriefing ? 'briefing' : 'exploration')
+    router.replace('/mission')
+  }, [router])
   const updateMission = useCallback((mutate: (current: MissionState) => MissionState) => setMission((current) => current ? mutate(current) : current), [])
   const markEnded = (state: MissionState): MissionState => {
     const reason = failReason(state.resources)
@@ -173,15 +168,15 @@ export default function MissionOutpost() {
   const navigate = (next: Screen) => { setScreen(next); setMobileNav(false); if (next === 'game') setAnalyticsRun(null) }
   const currentRun = mission ? missionToRun(mission) : null
   const dataRun = analyticsRun ?? currentRun ?? HISTORICAL_RUNS[0]
-  const hasSave = mission?.status === 'active'
-  if (!ready) return <div className="boot-screen"><div className="boot-mark"><Crosshair size={22}/></div><span>ESTABLISHING UPLINK</span></div>
+  const hasSave = mission !== null
+  if (!ready) return <div className="boot-screen"><div className="boot-mark"><Crosshair size={22}/></div><span>RESTORING LOCAL MISSION</span></div>
 
   return <div className="game-shell">
-    {screen !== 'menu' && <SideNav screen={screen} navigate={navigate} mobileNav={mobileNav} close={() => setMobileNav(false)} />}
+    {screen !== 'menu' && <SideNav screen={screen} navigate={navigate} mobileNav={mobileNav} close={() => setMobileNav(false)} onHome={() => router.push('/')} />}
     <main className={`main-area ${screen === 'menu' ? 'main-menu' : ''}`}>
       <Header mission={mission} screen={screen} navigate={navigate} onMenu={() => setMobileNav(!mobileNav)} />
       {screen === 'menu' && <Landing hasSave={hasSave} onStart={() => begin(true)} onContinue={() => navigate(mission?.status === 'active' ? 'exploration' : 'ending')} onBriefing={() => navigate('briefing')} onStats={() => navigate('dashboard')} />}
-      {screen === 'briefing' && <AresBriefing onStart={() => { if (!mission || mission.status !== 'active') begin(); navigate('exploration') }} onBack={() => navigate('menu')} />}
+      {screen === 'briefing' && <AresBriefing onStart={() => { begin(); navigate('exploration') }} onBack={() => router.push('/')} />}
       {screen === 'exploration' && mission && <AresFirstPlayable mission={mission} onUpdate={updateMission} onNavigate={navigate} onPause={() => updateMission((m) => ({ ...m, paused: !m.paused }))} />}
       {screen === 'colony' && mission && <AresColony mission={mission} onUpdate={updateMission} onNavigate={navigate} />}
       {screen === 'game' && mission && <Game mission={mission} onAction={performAction} onAdvance={advanceDay} onPowerSaving={toggleSaving} onTrigger={triggerEvent} onNavigate={navigate} onPause={() => updateMission((m) => ({ ...m, paused: !m.paused }))} />}
@@ -189,8 +184,8 @@ export default function MissionOutpost() {
       {screen === 'dashboard' && <Dashboard mission={mission} run={dataRun} selected={analyticsRun?.id ?? 'current'} onSelect={(id) => setAnalyticsRun(id === 'current' ? null : HISTORICAL_RUNS.find((run) => run.id === id) ?? null)} />}
       {screen === 'campaign' && <Campaign mission={mission} onStart={() => mission ? navigate('game') : navigate('briefing')} />}
       {screen === 'history' && <HistoryPage runs={currentRun ? [currentRun, ...HISTORICAL_RUNS] : HISTORICAL_RUNS} onInspect={(run) => { setAnalyticsRun(run.id === mission?.id ? null : run); navigate('dashboard') }} onStart={() => navigate('briefing')} />}
-      {screen === 'settings' && <Settings audio={audio} difficulty={difficulty} saveStatus={loadError ? 'RECONNECT REQUIRED' : persistError ? 'SYNC ERROR' : isMutating ? 'SYNCING' : saveReady ? 'SYNCED' : 'CONNECTING'} setAudio={setAudio} setDifficulty={setDifficulty} onBack={() => navigate('menu')} onSignOut={handleSignOut} />}
-      {screen === 'ending' && mission && <Ending mission={mission} onRestart={() => begin()} onAnalyze={() => { setAnalyticsRun(null); navigate('dashboard') }} onHome={() => navigate('menu')} />}
+      {screen === 'settings' && <Settings audio={audio} difficulty={difficulty} saveStatus={saveStatus} setAudio={setAudio} setDifficulty={setDifficulty} onBack={() => mission ? navigate('exploration') : router.push('/')} onReset={resetProgress} />}
+      {screen === 'ending' && mission && <Ending mission={mission} onRestart={() => begin()} onAnalyze={() => { setAnalyticsRun(null); navigate('dashboard') }} onHome={() => router.push('/')} />}
       {notice && <div className={`toast ${notice.tone === 'warn' ? 'toast-warn' : ''}`} role="status"><span className="toast-icon">{notice.tone === 'warn' ? <AlertTriangle size={16}/> : <Check size={16}/>}</span><span><b>{notice.title}</b><small>{notice.text}</small></span><button aria-label="Dismiss notice" onClick={() => setNotice(null)}><X size={16}/></button></div>}
       {mission?.pendingEvent && <EventModal kind={mission.pendingEvent} resources={mission.resources} onRespond={respondEvent} />}
     </main>
@@ -204,9 +199,9 @@ function Header({ mission, screen, navigate, onMenu }: { mission: MissionState |
   return <header className="topbar"><button className="mobile-menu icon-button" onClick={onMenu} aria-label="Open navigation"><Menu size={18}/></button><div className="topbar-context"><span className="eyebrow">MARS EXPEDITION / <b>{title[screen]}</b></span><span className="topbar-title">{mission && screen !== 'menu' && screen !== 'briefing' ? mission.id : 'ARES // OUTPOST 01'}</span></div><div className="topbar-right"><span className="signal-pill"><span className="signal-dot"/> LINK NOMINAL</span>{mission && <span className="top-day">SOL <b>{fmt(mission.day)}</b><span>/ 30</span></span>}<button className="icon-button top-settings" aria-label="Settings" onClick={() => navigate('settings')}><Cpu size={17}/></button></div></header>
 }
 
-function SideNav({ screen, navigate, mobileNav, close }: { screen: Screen; navigate: (s: Screen) => void; mobileNav: boolean; close: () => void }) {
+function SideNav({ screen, navigate, mobileNav, close, onHome }: { screen: Screen; navigate: (s: Screen) => void; mobileNav: boolean; close: () => void; onHome: () => void }) {
   const items: { id: Screen; label: string; Icon: typeof House }[] = [{ id: 'exploration', label: 'Mission 01', Icon: Crosshair }, { id: 'colony', label: 'Colony control', Icon: House }, { id: 'game', label: 'Outpost systems', Icon: Cpu }, { id: 'campaign', label: 'Campaign', Icon: Target }, { id: 'dashboard', label: 'Telemetry', Icon: BarChart3 }, { id: 'history', label: 'Mission log', Icon: History }]
-  return <><aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}><button className="brand" onClick={() => { navigate('menu'); close() }}><span className="brand-symbol"><Crosshair size={21}/></span><span className="brand-name">ARES<span>MISSION CONTROL</span></span></button><div className="side-caption">FLIGHT DECK</div><nav aria-label="Mission navigation">{items.map(({ id, label, Icon }) => <button key={id} onClick={() => { navigate(id); close() }} className={`nav-link ${screen === id ? 'nav-active' : ''}`}><Icon size={17}/><span>{label}</span>{screen === id && <span className="nav-live"/>}</button>)}</nav><div className="side-bottom"><div className="crew-mini"><div className="crew-avatars"><span>AC</span><span>ML</span><span>+4</span></div><div><b>ASTRONAUT STATUS</b><small>01 ON SURFACE · ACTIVE</small></div></div><button className="nav-link settings-link" onClick={() => { navigate('settings'); close() }}><Cpu size={17}/><span>Settings</span></button><div className="side-footer"><span>ARES PROGRAM / FLIGHT 01</span><span>2041 · ACCOUNT SYNC</span></div></div></aside>{mobileNav && <button className="nav-scrim" onClick={close} aria-label="Close navigation"/>}</>
+  return <><aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}><button className="brand" onClick={() => { onHome(); close() }} aria-label="Return to ARES landing page"><span className="brand-symbol"><Crosshair size={21}/></span><span className="brand-name">ARES<span>MISSION CONTROL</span></span></button><div className="side-caption">FLIGHT DECK</div><nav aria-label="Mission navigation">{items.map(({ id, label, Icon }) => <button key={id} onClick={() => { navigate(id); close() }} className={`nav-link ${screen === id ? 'nav-active' : ''}`}><Icon size={17}/><span>{label}</span>{screen === id && <span className="nav-live"/>}</button>)}</nav><div className="side-bottom"><div className="crew-mini"><div className="crew-avatars"><span>AC</span><span>ML</span><span>+4</span></div><div><b>ASTRONAUT STATUS</b><small>01 ON SURFACE · ACTIVE</small></div></div><button className="nav-link settings-link" onClick={() => { navigate('settings'); close() }}><Cpu size={17}/><span>Settings</span></button><div className="side-footer"><span>ARES PROGRAM / FLIGHT 01</span><span>2041 · LOCAL DEVICE SAVE</span></div></div></aside>{mobileNav && <button className="nav-scrim" onClick={close} aria-label="Close navigation"/>}</>
 }
 
 function Landing({ hasSave, onStart, onContinue, onBriefing, onStats }: { hasSave: boolean; onStart: () => void; onContinue: () => void; onBriefing: () => void; onStats: () => void }) {
@@ -276,8 +271,8 @@ function Ending({ mission, onRestart, onAnalyze, onHome }: { mission: MissionSta
   return <section className={`ending-page ${won ? 'ending-win' : 'ending-loss'}`}><div className="ending-image"/><div className="ending-content"><div className="mission-badge"><span className="badge-dot"/> MISSION DEBRIEF / {mission.id}</div><div className="ending-symbol">{won ? <Trophy size={28}/> : <AlertTriangle size={28}/>}</div><div className="eyebrow orange-text">SOL {fmt(mission.day)} / 30 · {won ? 'RETURN WINDOW OPEN' : 'MISSION TERMINATED'}</div><h1>{won ? <>Mission <em>accomplished.</em></> : <>Mission <em>failed.</em></>}</h1><p>{won ? 'Six crew members. Thirty sols. One outpost that held.' : `${mission.failureReason ?? 'A critical system failed'} on sol ${mission.day}. The crew has been recovered. Every decision is now part of the record.`}</p><div className="ending-stats">{[{ label: 'SURVIVAL', value: `${Math.round(mission.day / 30 * 100)}%` }, { label: 'POWER SAVED', value: `${mission.powerSaved} kWh` }, { label: 'EMERGENCIES', value: String(mission.emergencies) }, { label: 'COMMANDER XP', value: String(mission.xp) }].map((s) => <div key={s.label}><span>{s.label}</span><b>{s.value}</b></div>)}</div><div className="ending-resources">{(Object.keys(resourceMeta) as ResourceKey[]).map((key) => <div key={key}><span>{resourceMeta[key].label.toUpperCase()}</span><b>{mission.resources[key]}<small>%</small></b><i><span style={{ width: `${mission.resources[key]}%` }}/></i></div>)}</div><div className="ending-actions"><button className="btn-primary btn-large" onClick={onRestart}><RotateCcw size={15}/> REPLAY MISSION</button><button className="btn-ghost btn-large" onClick={onAnalyze}><BarChart3 size={15}/> VIEW FULL ANALYTICS</button><button className="ending-home" onClick={onHome}>RETURN TO TITLE <ArrowRight size={14}/></button></div><div className="ending-note"><Sparkles size={13}/> {mission.achievements.length} ACHIEVEMENTS · {mission.events.length} MISSION LOG ENTRIES</div></div></section>
 }
 
-function Settings({ audio, difficulty, saveStatus, setAudio, setDifficulty, onBack, onSignOut }: { audio: boolean; difficulty: string; saveStatus: string; setAudio: (v: boolean) => void; setDifficulty: (v: string) => void; onBack: () => void; onSignOut: () => void }) {
-  return <section className="page-wrap settings-page"><div className="eyebrow orange-text">SYSTEM CONFIGURATION</div><h1 className="page-title">Mission <em>settings</em></h1><p className="page-lead">Configure the prototype experience. Preferences and mission progress sync to your account.</p><div className="settings-panel panel"><div className="settings-row"><span className="settings-icon"><Activity size={17}/></span><div><b>Emergency audio alerts</b><small>Play sound when a random emergency is detected.</small></div><button className={`toggle-button ${audio ? 'toggle-enabled' : ''}`} aria-pressed={audio} onClick={() => setAudio(!audio)}><span/></button></div><div className="settings-row"><span className="settings-icon"><Gauge size={17}/></span><div><b>Mission difficulty</b><small>Prototype difficulty profile selection.</small></div><select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}><option>Standard</option><option>Survival</option><option>Explorer</option></select></div><div className="settings-row"><span className="settings-icon"><Database size={17}/></span><div><b>Private cloud save</b><small>Your current mission and preferences are scoped to your account.</small></div><span className="local-tag"><span/> {saveStatus}</span></div><div className="settings-row"><span className="settings-icon"><LockKeyhole size={17}/></span><div><b>Commander account</b><small>Sign out to close this session on the current device.</small></div><button className="btn-ghost account-signout" onClick={onSignOut}>SIGN OUT</button></div></div><button className="btn-ghost btn-large settings-back" onClick={onBack}><ArrowLeft size={15}/> BACK TO MISSION</button></section>
+function Settings({ audio, difficulty, saveStatus, setAudio, setDifficulty, onBack, onReset }: { audio: boolean; difficulty: string; saveStatus: string; setAudio: (v: boolean) => void; setDifficulty: (v: string) => void; onBack: () => void; onReset: () => void }) {
+  return <section className="page-wrap settings-page"><div className="eyebrow orange-text">SYSTEM CONFIGURATION</div><h1 className="page-title">Mission <em>settings</em></h1><p className="page-lead">Configure this single-player experience. Mission progress is stored privately in this browser.</p><div className="settings-panel panel"><div className="settings-row"><span className="settings-icon"><Activity size={17}/></span><div><b>Emergency audio alerts</b><small>Play sound when a random emergency is detected.</small></div><button className={`toggle-button ${audio ? 'toggle-enabled' : ''}`} aria-pressed={audio} onClick={() => setAudio(!audio)}><span/></button></div><div className="settings-row"><span className="settings-icon"><Gauge size={17}/></span><div><b>Mission difficulty</b><small>Prototype difficulty profile selection.</small></div><select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}><option>Standard</option><option>Survival</option><option>Explorer</option></select></div><div className="settings-row"><span className="settings-icon"><HardDrive size={17}/></span><div><b>On-device mission save</b><small>Progress, mission systems, resources, and objectives stay in this browser.</small></div><span className="local-tag"><span/> {saveStatus}</span></div><div className="settings-row"><span className="settings-icon"><RotateCcw size={17}/></span><div><b>Reset progress</b><small>Erase the saved mission and start again from the briefing.</small></div><button className="btn-ghost account-signout" onClick={onReset}>RESET PROGRESS</button></div></div><button className="btn-ghost btn-large settings-back" onClick={onBack}><ArrowLeft size={15}/> BACK TO MISSION</button></section>
 }
 
 function EmptyMission({ onStart }: { onStart: () => void }) { return <section className="empty-mission"><div className="empty-mission-symbol"><Crosshair size={30}/></div><div className="eyebrow orange-text">NO ACTIVE FLIGHT</div><h1>Awaiting <em>commander.</em></h1><p>Start a mission briefing to initialize the outpost and deploy your crew.</p><button className="btn-primary btn-large" onClick={onStart}>OPEN MISSION BRIEFING <ArrowRight size={15}/></button></section> }
