@@ -42,7 +42,7 @@ html, body { min-height: 100%; background: var(--bg); }
 body { margin: 0; color: var(--text); font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.5; }
 button, select { font: inherit; }
 button { color: inherit; }
-button:focus-visible, select:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 ::selection { background: var(--orange); color: var(--bg); }
 .game-shell { min-height: 100vh; background: var(--bg); }
 .main-area { min-height: 100vh; margin-left: 232px; position: relative; overflow: hidden; }
@@ -128,6 +128,11 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--orange); o
 .ares-start { min-height: 52px; gap: 12px; box-shadow: 0 0 25px rgba(239,121,72,.2); text-decoration: none; transition: transform .2s,box-shadow .2s,background .2s; }
 .ares-start:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(239,121,72,.4); }
 .ares-explore { min-height: 52px; text-decoration: none; }
+.ares-continue { display: inline-flex; align-items: center; gap: 8px; margin-top: 5px; color: #e2e6e2; font-family: var(--font-geist-mono),monospace; font-size: 9px; letter-spacing: .1em; text-decoration: none; }
+.ares-continue:hover { color: #ef7948; }
+.ares-reset { padding: 8px 0; border: 0; background: transparent; color: #aab4b5; cursor: pointer; font-family: var(--font-geist-mono),monospace; font-size: 8px; letter-spacing: .1em; }
+.ares-reset:hover { color: #ef7948; }
+.ares-reset:focus-visible, .ares-continue:focus-visible { outline: 2px solid #ef7948; outline-offset: 4px; }
 .ares-transmission { display: flex; align-items: center; gap: 8px; margin-top: 35px; color: #a2adaa; font-family: var(--font-geist-mono),monospace; font-size: 8px; letter-spacing: .1em; }
 .ares-transmission b { color: var(--ares-accent); font-weight: 500; }
 .ares-hero-caption { position: absolute; right: 5%; bottom: 74px; display: flex; align-items: flex-end; gap: 28px; color: rgba(222,226,220,.75); font-family: var(--font-geist-mono),monospace; font-size: 8px; line-height: 1.7; letter-spacing: .1em; }
