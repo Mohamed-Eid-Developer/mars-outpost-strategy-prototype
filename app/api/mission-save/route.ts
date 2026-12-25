@@ -6,7 +6,9 @@ import { db } from '@/lib/db'
 import { missionSaves } from '@/lib/db/schema'
 import type { MissionState, Point, ResourceSet } from '@/lib/mission'
 
-const screens = new Set(['menu', 'briefing', 'game', 'dashboard', 'campaign', 'history', 'settings', 'ending'])
+import { validateAresState } from '@/lib/ares-simulation'
+
+const screens = new Set(['menu', 'briefing', 'game', 'exploration', 'colony', 'dashboard', 'campaign', 'history', 'settings', 'ending'])
 const resourceKeys = ['power', 'food', 'lifeSupport', 'shielding'] as const
 const eventKinds = new Set(['action', 'event', 'day', 'level'])
 const saveFields = new Set(['mission', 'screen', 'audio', 'difficulty'])
@@ -36,6 +38,7 @@ function isMission(value: unknown): value is MissionState {
   if (!isRecord(value)) return false
   const events = value.events
   const achievements = value.achievements
+  if (value.ares !== undefined && !validateAresState(value.ares)) return false
   return typeof value.id === 'string' && value.id.length <= 64 &&
     typeof value.startedAt === 'string' && value.startedAt.length <= 32 &&
     Number.isInteger(value.day) && isFiniteNumber(value.day, 1, 30) &&
