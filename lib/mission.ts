@@ -5,9 +5,7 @@ export type MissionStatus = 'active' | 'completed' | 'failed'
 export type MissionEvent = { day: number; title: string; detail: string; kind: 'action' | 'event' | 'day' | 'level'; outcome?: string }
 export type Point = { day: number } & ResourceSet & { powerUsed: number; powerSaved: number }
 export type MissionRun = { id: string; startedAt: string; endedAt: string; day: number; crew: number; status: 'COMPLETED' | 'FAILED' | 'ACTIVE'; reason?: string; resources: ResourceSet; points: Point[]; events: MissionEvent[]; powerUsed: number; powerSaved: number; emergencies: number; xp: number }
-import { createAresState, type AresState } from '@/lib/ares-simulation'
-
-export type MissionState = { id: string; startedAt: string; day: number; crew: number; resources: ResourceSet; points: Point[]; events: MissionEvent[]; status: MissionStatus; failureReason?: string; powerSaving: boolean; powerUsed: number; powerSaved: number; emergencies: number; xp: number; unlockedLevel: number; achievements: string[]; pendingEvent: EventKind | null; paused: boolean; ares: AresState }
+export type MissionState = { id: string; startedAt: string; day: number; crew: number; resources: ResourceSet; points: Point[]; events: MissionEvent[]; status: MissionStatus; failureReason?: string; powerSaving: boolean; powerUsed: number; powerSaved: number; emergencies: number; xp: number; unlockedLevel: number; achievements: string[]; pendingEvent: EventKind | null; paused: boolean }
 
 export const INITIAL_RESOURCES: ResourceSet = { power: 100, food: 80, lifeSupport: 70, shielding: 50 }
 export const LEVELS = [
@@ -26,8 +24,7 @@ export const HISTORICAL_RUNS: MissionRun[] = [
 
 const today = () => new Date().toISOString().slice(0, 10)
 export function createMission(): MissionState {
-  const resources: ResourceSet = { ...INITIAL_RESOURCES, power: 68, food: 80, lifeSupport: 72, shielding: 50 }
-  return { id: `ARES-2041-${Math.random().toString(36).slice(2, 6).toUpperCase()}`, startedAt: today(), day: 1, crew: 1, resources, points: [{ day: 1, ...resources, powerUsed: 0, powerSaved: 0 }], events: [], status: 'active', powerSaving: false, powerUsed: 0, powerSaved: 0, emergencies: 0, xp: 0, unlockedLevel: 1, achievements: [], pendingEvent: null, paused: false, ares: createAresState() }
+  return { id: `MO-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`, startedAt: today(), day: 1, crew: 6, resources: { ...INITIAL_RESOURCES }, points: [{ day: 1, ...INITIAL_RESOURCES, powerUsed: 0, powerSaved: 0 }], events: [], status: 'active', powerSaving: false, powerUsed: 0, powerSaved: 0, emergencies: 0, xp: 0, unlockedLevel: 1, achievements: [], pendingEvent: null, paused: false }
 }
 export function currentLevel(day: number) { return Math.min(5, Math.floor(Math.max(1, day - 1) / 5)) }
 export function capped(resources: ResourceSet): ResourceSet { return { power: Math.min(100, Math.max(0, resources.power)), food: Math.min(100, Math.max(0, resources.food)), lifeSupport: Math.min(100, Math.max(0, resources.lifeSupport)), shielding: Math.min(100, Math.max(0, resources.shielding)) } }
