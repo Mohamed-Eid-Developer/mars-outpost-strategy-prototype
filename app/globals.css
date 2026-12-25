@@ -107,8 +107,10 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 .ares-landing { --ares-ink: #080d12; --ares-surface: #10181e; --ares-copy: #edf0ec; --ares-muted: #aab4b5; --ares-accent: #ef7948; background: var(--ares-ink); color: var(--ares-copy); }
 .ares-hero { min-height: min(850px,100svh); min-height: max(700px,100svh); position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; background: var(--ares-ink); }
 .ares-hero-art, .ares-hero-shade { position: absolute; inset: 0; z-index: -1; }
-.ares-hero-art { background: url('/ares-mars-landing.png') center 48%/cover no-repeat; animation: land-zoom 26s ease-out both; }
-.ares-hero-shade { background: linear-gradient(90deg,rgba(8,13,18,.96) 0%,rgba(8,13,18,.85) 32%,rgba(8,13,18,.39) 60%,rgba(8,13,18,.12) 100%),linear-gradient(0deg,rgba(8,13,18,.86) 0%,transparent 32%,rgba(8,13,18,.26) 100%); }
+.ares-hero-art { background: url('/ares-mars-landing.png') center 48%/cover no-repeat; }
+.ares-hero-world { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.ares-hero-world canvas { display: block; width: 100%; height: 100%; }
+.ares-hero-shade { background: linear-gradient(90deg,rgba(8,13,18,.97) 0%,rgba(8,13,18,.88) 32%,rgba(8,13,18,.45) 60%,rgba(8,13,18,.16) 100%),linear-gradient(0deg,rgba(8,13,18,.87) 0%,transparent 32%,rgba(8,13,18,.3) 100%); }
 .ares-nav { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 clamp(22px,6vw,88px); border-bottom: 1px solid rgba(230,235,235,.13); background: rgba(8,13,18,.26); }
 .ares-brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ares-copy); text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .13em; }
 .ares-brand > span:last-child { display: flex; flex-direction: column; gap: 4px; }

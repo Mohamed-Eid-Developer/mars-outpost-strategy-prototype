@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowDown, ArrowRight, Crosshair, Orbit, Radio, Rocket, ShieldCheck, RotateCcw } from 'lucide-react'
 import { clearLocalMissionSave, readLocalMissionSave } from '@/lib/local-mission-save'
+import { AresMarsWorld } from '@/components/ares-mars-world'
 
 const features = [
   {
@@ -32,9 +33,15 @@ const features = [
 export default function LandingPage() {
   const [hasSave, setHasSave] = useState(false)
   const [status, setStatus] = useState('')
+  const [reducedMotion, setReducedMotion] = useState(false)
 
   useEffect(() => {
     setHasSave(Boolean(readLocalMissionSave()?.mission))
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => setReducedMotion(preference.matches)
+    sync()
+    preference.addEventListener('change', sync)
+    return () => preference.removeEventListener('change', sync)
   }, [])
 
   const resetProgress = () => {
@@ -48,6 +55,7 @@ export default function LandingPage() {
     <main className="ares-landing">
       <section className="ares-hero" aria-labelledby="hero-title">
         <div className="ares-hero-art" aria-hidden="true" />
+        <AresMarsWorld className="ares-hero-world" reducedMotion={reducedMotion} />
         <div className="ares-hero-shade" aria-hidden="true" />
         <header className="ares-nav">
           <Link className="ares-brand" href="/" aria-label="ARES Mission Control home">
