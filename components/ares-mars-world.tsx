@@ -1,7 +1,7 @@
 'use client'
 
 import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls, Sky } from '@react-three/drei'
+import { Html, OrbitControls, Sky } from '@react-three/drei'
 import { Component, Suspense, useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { AresAstronaut } from '@/components/ares-astronaut'
@@ -80,7 +80,9 @@ function Scene({ interactive, playerPosition = [0, 0, 0] as [number, number, num
       <OxygenGenerator />
       <ResourceSample collected={sampleCollected} />
       <MarsRockField />
-      <AresAstronaut position={terrainPosition} rotation={facing} moving={moving} running={running} jumpTrigger={jumpTrigger} />
+      <Suspense fallback={<Html center><div role="status" style={{ padding: '10px 14px', border: '1px solid #d7a36f', background: '#10181ee8', color: '#f0dfc7', font: '10px ui-monospace, monospace', letterSpacing: '.08em', whiteSpace: 'nowrap' }}>LOADING RIGGED ARES ASTRONAUT…</div></Html>}>
+        <AresAstronaut position={terrainPosition} rotation={facing} moving={moving} running={running} jumpTrigger={jumpTrigger} />
+      </Suspense>
       <points ref={dustRef} visible={!reducedMotion}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[dustPositions, 3]} />
@@ -104,7 +106,7 @@ function Scene({ interactive, playerPosition = [0, 0, 0] as [number, number, num
   )
 }
 
-type SceneBoundaryProps = { fallback: ReactNode; children: ReactNode; onFailure?: () => void }
+type SceneBoundaryProps = { fallback: ReactNode; children: ReactNode; onFailure?: (reason: string) => void }
 
 class SceneErrorBoundary extends Component<SceneBoundaryProps, { failed: boolean }> {
   state = { failed: false }
@@ -113,8 +115,8 @@ class SceneErrorBoundary extends Component<SceneBoundaryProps, { failed: boolean
     return { failed: true }
   }
 
-  componentDidCatch() {
-    this.props.onFailure?.()
+  componentDidCatch(error: Error) {
+    this.props.onFailure?.(error.message || 'The 3D scene failed while loading.')
   }
 
   render() {
@@ -122,22 +124,15 @@ class SceneErrorBoundary extends Component<SceneBoundaryProps, { failed: boolean
   }
 }
 
-function SceneFallback({ interactive, sampleCollected }: { interactive: boolean; sampleCollected: boolean }) {
-  const landmarkStyle = { position: 'absolute' as const, width: 11, height: 11, border: '2px solid #dfaa70', borderRadius: '50%', background: '#221812', transform: 'translate(-50%, -50%)' }
-  return <div role={interactive ? 'img' : undefined} aria-hidden={interactive ? undefined : true} aria-label={interactive ? 'Simplified Mars terrain map with lander, habitat, and resource site; no astronaut is rendered because 3D graphics are unavailable.' : undefined} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: "#301d1a url('/textures/mars-regolith-albedo.png') center / cover no-repeat" }}>
-    {interactive && <>
-      <span aria-hidden="true" style={{ ...landmarkStyle, left: '45%', top: '49%' }} />
-      <span aria-hidden="true" style={{ ...landmarkStyle, left: '72%', top: '35%', borderColor: '#d2d8d0' }} />
-      {!sampleCollected && <span aria-hidden="true" style={{ ...landmarkStyle, left: '32%', top: '40%', width: 8, height: 8, borderColor: '#e4a460', boxShadow: '0 0 14px #d96e31' }} />}
-    </>}
-  </div>
+function SceneFallback({ interactive }: { interactive: boolean }) {
+  return <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: interactive ? '#11191d' : "#301d1a url('/textures/mars-regolith-albedo.png') center / cover no-repeat" }} />
 }
 
-export function AresMarsWorld({ interactive = false, playerPosition, facing = 0, className, reducedMotion = false, moving = false, running = false, jumpTrigger = 0, sampleCollected = false, onGraphicsFailure }: { interactive?: boolean; playerPosition?: [number, number, number]; facing?: number; className?: string; reducedMotion?: boolean; moving?: boolean; running?: boolean; jumpTrigger?: number; sampleCollected?: boolean; onGraphicsFailure?: () => void }) {
+export function AresMarsWorld({ interactive = false, playerPosition, facing = 0, className, reducedMotion = false, moving = false, running = false, jumpTrigger = 0, sampleCollected = false, onGraphicsFailure }: { interactive?: boolean; playerPosition?: [number, number, number]; facing?: number; className?: string; reducedMotion?: boolean; moving?: boolean; running?: boolean; jumpTrigger?: number; sampleCollected?: boolean; onGraphicsFailure?: (reason: string) => void }) {
   const currentPosition = playerPosition ?? [0, 0, 0]
   const terrainPosition: [number, number, number] = [currentPosition[0], marsTerrainHeight(currentPosition[0], currentPosition[2]), currentPosition[2]]
   const cameraPosition: [number, number, number] = interactive ? [0, 8, 16] : [4, 7, 18]
-  const fallback = <SceneFallback interactive={interactive} sampleCollected={sampleCollected} />
+  const fallback = <SceneFallback interactive={interactive} />
 
   return <div className={className} aria-hidden={interactive ? undefined : true}>
     <SceneErrorBoundary fallback={fallback} onFailure={onGraphicsFailure}>
@@ -146,7 +141,7 @@ export function AresMarsWorld({ interactive = false, playerPosition, facing = 0,
         shadows
         dpr={[1, 1.35]}
         camera={{ position: cameraPosition, fov: 48, near: 0.1, far: 180 }}
-        gl={{ antialias: true }}
+        gl={{ antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping
           gl.toneMappingExposure = 1.08
