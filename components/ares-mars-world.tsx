@@ -104,7 +104,7 @@ function Scene({ interactive, playerPosition = [0, 0, 0] as [number, number, num
   )
 }
 
-type SceneBoundaryProps = { fallback: ReactNode; children: ReactNode }
+type SceneBoundaryProps = { fallback: ReactNode; children: ReactNode; onFailure?: () => void }
 
 class SceneErrorBoundary extends Component<SceneBoundaryProps, { failed: boolean }> {
   state = { failed: false }
@@ -113,33 +113,34 @@ class SceneErrorBoundary extends Component<SceneBoundaryProps, { failed: boolean
     return { failed: true }
   }
 
+  componentDidCatch() {
+    this.props.onFailure?.()
+  }
+
   render() {
     return this.state.failed ? this.props.fallback : this.props.children
   }
 }
 
-function SceneFallback({ interactive, playerPosition, sampleCollected }: { interactive: boolean; playerPosition: [number, number, number]; sampleCollected: boolean }) {
-  const [x, , z] = playerPosition
-  const playerStyle = { position: 'absolute' as const, left: `${50 + x / 36 * 42}%`, top: `${50 + z / 32 * 38}%`, width: 16, height: 22, background: '#e5d7bf', clipPath: 'polygon(50% 0, 100% 100%, 50% 76%, 0 100%)', transform: 'translate(-50%, -50%)' }
+function SceneFallback({ interactive, sampleCollected }: { interactive: boolean; sampleCollected: boolean }) {
   const landmarkStyle = { position: 'absolute' as const, width: 11, height: 11, border: '2px solid #dfaa70', borderRadius: '50%', background: '#221812', transform: 'translate(-50%, -50%)' }
-  return <div role={interactive ? 'img' : undefined} aria-hidden={interactive ? undefined : true} aria-label={interactive ? 'Simplified Mars surface view with lander, habitat, astronaut and resource site; 3D graphics are unavailable.' : undefined} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: "#301d1a url('/ares-mars-landing.png') center / cover no-repeat" }}>
+  return <div role={interactive ? 'img' : undefined} aria-hidden={interactive ? undefined : true} aria-label={interactive ? 'Simplified Mars terrain map with lander, habitat, and resource site; no astronaut is rendered because 3D graphics are unavailable.' : undefined} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: "#301d1a url('/textures/mars-regolith-albedo.png') center / cover no-repeat" }}>
     {interactive && <>
       <span aria-hidden="true" style={{ ...landmarkStyle, left: '45%', top: '49%' }} />
       <span aria-hidden="true" style={{ ...landmarkStyle, left: '72%', top: '35%', borderColor: '#d2d8d0' }} />
       {!sampleCollected && <span aria-hidden="true" style={{ ...landmarkStyle, left: '32%', top: '40%', width: 8, height: 8, borderColor: '#e4a460', boxShadow: '0 0 14px #d96e31' }} />}
-      <span aria-hidden="true" style={playerStyle} />
     </>}
   </div>
 }
 
-export function AresMarsWorld({ interactive = false, playerPosition, facing = 0, className, reducedMotion = false, moving = false, running = false, jumpTrigger = 0, sampleCollected = false }: { interactive?: boolean; playerPosition?: [number, number, number]; facing?: number; className?: string; reducedMotion?: boolean; moving?: boolean; running?: boolean; jumpTrigger?: number; sampleCollected?: boolean }) {
+export function AresMarsWorld({ interactive = false, playerPosition, facing = 0, className, reducedMotion = false, moving = false, running = false, jumpTrigger = 0, sampleCollected = false, onGraphicsFailure }: { interactive?: boolean; playerPosition?: [number, number, number]; facing?: number; className?: string; reducedMotion?: boolean; moving?: boolean; running?: boolean; jumpTrigger?: number; sampleCollected?: boolean; onGraphicsFailure?: () => void }) {
   const currentPosition = playerPosition ?? [0, 0, 0]
   const terrainPosition: [number, number, number] = [currentPosition[0], marsTerrainHeight(currentPosition[0], currentPosition[2]), currentPosition[2]]
   const cameraPosition: [number, number, number] = interactive ? [0, 8, 16] : [4, 7, 18]
-  const fallback = <SceneFallback interactive={interactive} playerPosition={currentPosition} sampleCollected={sampleCollected} />
+  const fallback = <SceneFallback interactive={interactive} sampleCollected={sampleCollected} />
 
   return <div className={className} aria-hidden={interactive ? undefined : true}>
-    <SceneErrorBoundary fallback={fallback}>
+    <SceneErrorBoundary fallback={fallback} onFailure={onGraphicsFailure}>
       <Canvas
         style={{ display: 'block', width: '100%', height: '100%' }}
         shadows

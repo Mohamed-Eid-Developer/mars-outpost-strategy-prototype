@@ -8,3 +8,8 @@ Local asset: /models/ares-z2.glb
 The source GLB was optimized locally with glTF Transform: geometry quantization, mesh simplification, and WebP texture resizing. The optimized model is approximately 704 KB and has no runtime dependency on remote model or decoder URLs.
 
 Mars regolith albedo texture: generated specifically for this project and stored locally at /textures/mars-regolith-albedo.png.
+
+ARES astronaut model
+Spacewalk Astronaut GLB by vinish.dev (https://vinish.dev/free-3d-models/astronauts-and-space-suits/).
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Local copy: /models/ares-astronaut-rigged.glb.
+Includes a skinned character rig and Idle, Walk, and Run animation clips.

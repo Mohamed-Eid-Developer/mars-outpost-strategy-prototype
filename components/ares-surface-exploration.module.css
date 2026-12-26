@@ -9,9 +9,10 @@
   color: var(--text);
 }
 
-.world { min-width: 0; min-height: 620px; position: relative; overflow: hidden; isolation: isolate; background: #301d1a url('/ares-mars-landing.png') center / cover; }
+.world { min-width: 0; min-height: 620px; position: relative; overflow: hidden; isolation: isolate; background: #301d1a url('/textures/mars-regolith-albedo.png') center / cover; }
 .canvas { position: absolute; inset: 0; z-index: -1; }
 .canvas canvas { width: 100%; height: 100%; }
+.graphicsWarning { position: absolute; top: 58px; right: 16px; z-index: 3; width: min(300px, calc(100% - 200px)); padding: 8px 10px; border: 1px solid #d88e61; background: #14100fee; color: #f4dfc3; font-size: 11px; line-height: 1.45; }
 .world::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, #0b1116b8, transparent 30%, transparent 60%, #0b1116d9), linear-gradient(90deg, #10181e5c, transparent 45%); }
 .worldTop { position: absolute; inset: 0 0 auto; min-height: 53px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 17px; border-bottom: 1px solid #e7e1d322; background: #10181e61; color: #e1dfd5; font: 8px var(--font-geist-mono), monospace; letter-spacing: .1em; }
 .worldTop > div { display: flex; align-items: center; gap: 8px; }
