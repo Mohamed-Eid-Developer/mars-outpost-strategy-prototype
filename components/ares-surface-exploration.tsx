@@ -29,6 +29,8 @@ export function AresSurfaceExploration({ mission, onUpdate, onNavigate }: Props)
   const { surface } = mission.ares
   const [message, setMessage] = useState(() => surface.missionComplete ? 'Mission complete. Survey data, oxygen reserve, and collected minerals are all recorded in colony control.' : surface.resourceSampleCollected ? 'Sample secured: +3 minerals added to the shared colony inventory. Return to the habitat.' : surface.oxygenGeneratorInspected ? 'Generator inspection complete. Six points of oxygen reserve are now shared with the habitat.' : surface.landerExited ? 'EVA started. Use WASD to survey the site; the habitat lies beyond the lander.' : 'The lander is secure. Cycle the hatch to begin your EVA.')
   const [reducedMotion, setReducedMotion] = useState(false)
+  const [graphicsUnavailable, setGraphicsUnavailable] = useState(false)
+  const reportGraphicsFailure = useCallback(() => setGraphicsUnavailable(true), [])
   const facing = surface.facing
   const actor = surface.position
   const completed = steps.filter(({ key }) => surface[key]).length
@@ -176,7 +178,8 @@ export function AresSurfaceExploration({ mission, onUpdate, onNavigate }: Props)
 
   return <section className={styles.mission} aria-label="Mission 01, first steps on Mars">
     <div className={styles.world}>
-      <AresMarsWorld interactive playerPosition={actorPosition} facing={facing} reducedMotion={reducedMotion} moving={moving} running={runToggle || heldKeys.current.has('shift')} jumpTrigger={jumpTrigger} sampleCollected={surface.resourceSampleCollected} className={styles.canvas} />
+      <AresMarsWorld interactive playerPosition={actorPosition} facing={facing} reducedMotion={reducedMotion} moving={moving} running={runToggle || heldKeys.current.has('shift')} jumpTrigger={jumpTrigger} sampleCollected={surface.resourceSampleCollected} className={styles.canvas} onGraphicsFailure={reportGraphicsFailure} />
+      {graphicsUnavailable && <div className={styles.graphicsWarning} role="status">3D scene unavailable: WebGL initialization or astronaut loading failed in this preview, so the astronaut is not rendered or verified.</div>}
       <div className={styles.worldTop}><div><span className={styles.live} /> MISSION 01 <b>/ FIRST STEPS ON MARS</b></div><button type="button" onClick={() => onNavigate('colony')}><House size={14} /> COLONY CONTROL <ArrowRight size={13} /></button></div>
       <div className={styles.worldReadout}><Crosshair size={13} /><span>ELYSIUM PLANITIA</span><b>{actor.x.toFixed(0)} / {actor.z.toFixed(0)}</b></div>
       <div className={styles.vitals} aria-label="Survival status">
