@@ -21,9 +21,17 @@ function RiggedSuit({ position, rotation, moving, running, movementSpeed, jumpTr
     const scene = cloneSkinnedScene(gltf.scene)
     const expectedBones = ['Hips', 'Chest', 'Head', 'UpperArm_L', 'LowerArm_L', 'Hand_L', 'UpperArm_R', 'LowerArm_R', 'Hand_R', 'UpperLeg_L', 'LowerLeg_L', 'Foot_L', 'UpperLeg_R', 'LowerLeg_R', 'Foot_R']
     const missingBones = expectedBones.filter((name) => !scene.getObjectByName(name))
-    const skinnedMesh = scene.getObjectByName('Spacewalk_Astronaut_Body')
-    if (missingBones.length > 0 || !(skinnedMesh instanceof THREE.SkinnedMesh) || skinnedMesh.skeleton.bones.length < 15) {
-      throw new Error(`The local astronaut GLB must include a 15-bone humanoid rig and skinned body mesh. Missing bones: ${missingBones.join(', ') || 'none'}; skinned mesh: ${skinnedMesh?.type ?? 'missing'}.`)
+    const bodyNode = scene.getObjectByName('Spacewalk_Astronaut_Body')
+    const skinnedMeshes: THREE.SkinnedMesh[] = []
+    scene.traverse((object) => {
+      if (object instanceof THREE.SkinnedMesh) skinnedMeshes.push(object)
+    })
+    const hasHumanoidSkinnedMesh = skinnedMeshes.some((mesh) =>
+      mesh.skeleton.bones.length >= expectedBones.length &&
+      expectedBones.every((name) => mesh.skeleton.bones.some((bone) => bone.name === name)),
+    )
+    if (missingBones.length > 0 || !bodyNode || !hasHumanoidSkinnedMesh) {
+      throw new Error(`The local astronaut GLB must include a 15-bone humanoid rig and skinned body mesh. Missing bones: ${missingBones.join(', ') || 'none'}; body node: ${bodyNode?.type ?? 'missing'}; skinned meshes: ${skinnedMeshes.length}.`)
     }
     const chest = scene.getObjectByName('Chest')
     if (!chest) throw new Error('The local astronaut GLB is missing its Chest bone.')
@@ -62,7 +70,7 @@ function RiggedSuit({ position, rotation, moving, running, movementSpeed, jumpTr
     return scene
   }, [gltf.scene])
   const group = useRef<THREE.Group>(null)
-  const { actions } = useAnimations(gltf.animations, group)
+  const { actions } = useAnimations(gltf.animations, astronautScene)
   const activeAction = useRef<THREE.AnimationAction | null>(null)
   const lastJump = useRef(jumpTrigger)
   const jumpStart = useRef<number | null>(null)
@@ -79,11 +87,12 @@ function RiggedSuit({ position, rotation, moving, running, movementSpeed, jumpTr
   useEffect(() => {
     const nextAction = actions[running && moving ? 'Run' : moving ? 'Walk' : 'Idle']
     if (!nextAction || nextAction === activeAction.current) return
-    nextAction.enabled = true
-    nextAction.setLoop(THREE.LoopRepeat, Infinity)
-    nextAction.setEffectiveWeight(1)
-    nextAction.fadeIn(0.38).play()
-    activeAction.current?.fadeOut(0.38)
+    nextAction.reset().setLoop(THREE.LoopRepeat, Infinity).setEffectiveTimeScale(1).play()
+    if (activeAction.current) {
+      activeAction.current.crossFadeTo(nextAction, 0.28, false)
+    } else {
+      nextAction.setEffectiveWeight(1)
+    }
     activeAction.current = nextAction
   }, [actions, moving, running])
 
