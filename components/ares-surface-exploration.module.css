@@ -1,0 +1,96 @@
+.mission {
+  width: min(100% - 52px, 1440px);
+  min-height: min(690px, calc(100svh - 155px));
+  margin: 0 auto 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  border: 1px solid var(--border);
+  background: #10181e;
+  color: var(--text);
+}
+
+.world { min-width: 0; min-height: 620px; position: relative; overflow: hidden; isolation: isolate; background: #301d1a url('/ares-mars-landing.png') center / cover; }
+.canvas { position: absolute; inset: 0; z-index: -1; }
+.world::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, #0b1116b8, transparent 30%, transparent 60%, #0b1116d9), linear-gradient(90deg, #10181e5c, transparent 45%); }
+.worldTop { position: absolute; inset: 0 0 auto; min-height: 53px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 17px; border-bottom: 1px solid #e7e1d322; background: #10181e61; color: #e1dfd5; font: 8px var(--font-geist-mono), monospace; letter-spacing: .1em; }
+.worldTop > div { display: flex; align-items: center; gap: 8px; }
+.worldTop b { color: #bdc2b8; font-weight: 500; }
+.worldTop button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid #e8a67366; background: #181c1ba8; color: #e8bb89; font: inherit; cursor: pointer; }
+.live { width: 6px; height: 6px; border-radius: 50%; background: #db965e; box-shadow: 0 0 10px #df8a56; }
+.worldReadout { position: absolute; top: 72px; left: 18px; display: flex; align-items: center; gap: 8px; color: #d5d7ca; font: 8px var(--font-geist-mono), monospace; letter-spacing: .09em; text-shadow: 0 1px 6px #090d10; }
+.worldReadout svg { color: #e5ae72; }
+.worldReadout b { color: #e7bb84; font-weight: 500; }
+.worldPrompt { position: absolute; left: 50%; bottom: 71px; width: min(360px, calc(100% - 36px)); transform: translateX(-50%); display: flex; flex-direction: column; gap: 5px; padding: 11px 15px; border: 1px solid #e8b17655; background: #10181edb; text-align: center; backdrop-filter: blur(8px); }
+.worldPrompt > span { color: #f0c28a; font: 9px var(--font-geist-mono), monospace; letter-spacing: .1em; }
+.worldPrompt small { color: #d7d7cb; font-size: 10px; line-height: 1.5; }
+.worldLegend { position: absolute; top: 72px; right: 18px; display: flex; flex-direction: column; gap: 8px; color: #d4d4c8; font: 7px var(--font-geist-mono), monospace; letter-spacing: .07em; text-shadow: 0 1px 5px #090d10; }
+.worldLegend span { display: flex; align-items: center; gap: 7px; }
+.worldLegend i { width: 6px; height: 6px; display: inline-block; border-radius: 50%; }
+.legendLander { background: #d2d8d0; }
+.legendHabitat { background: #e1aa6b; }
+.legendSample { background: #ad7255; }
+.cameraNote { position: absolute; bottom: 21px; left: 17px; display: flex; align-items: center; gap: 7px; color: #c1c7c1; font: 7px var(--font-geist-mono), monospace; letter-spacing: .08em; }
+.cameraNote svg { color: #e7b67b; }
+.cameraNote b { color: #e7b67b; font-weight: 500; }
+.dpad { position: absolute; right: 15px; bottom: 14px; width: 100px; height: 78px; display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 22px); gap: 2px; justify-content: center; opacity: .9; }
+.dpad button, .dpad > span { display: grid; place-items: center; border: 1px solid #d7d2c84c; background: #151c1dbb; color: #efe6d4; cursor: pointer; }
+.dpad button:first-child { grid-column: 2; }
+.dpad button:nth-child(2) { grid-row: 2; grid-column: 1; }
+.dpad > span { grid-row: 2; grid-column: 2; color: #dcab73; }
+.dpad button:nth-child(4) { grid-row: 2; grid-column: 3; }
+.dpad button:last-child { grid-row: 3; grid-column: 2; }
+.north { transform: rotate(90deg); }
+.south { transform: rotate(90deg); }
+.objectivePanel { display: flex; flex-direction: column; padding: 24px 20px 16px; border-left: 1px solid var(--border); background: #10181e; }
+.panelKicker { color: var(--subtle); font: 8px var(--font-geist-mono), monospace; letter-spacing: .13em; }
+.objectivePanel h2 { margin: 12px 0 17px; color: #ebe9e0; font-size: 30px; font-weight: 500; letter-spacing: -.055em; line-height: 1.05; }
+.objectivePanel h2 em { color: #dfaa70; font-style: normal; }
+.progressLine { height: 2px; background: #323a3b; }
+.progressLine span { height: 100%; display: block; background: #d89a5e; transition: width .3s ease; }
+.stepCount { margin: 8px 0 15px; color: #e6b57d; font: 13px var(--font-geist-mono), monospace; }
+.stepCount span { margin-left: 5px; color: #8f9998; font-size: 7px; letter-spacing: .1em; }
+.objectives { list-style: none; display: flex; flex-direction: column; gap: 11px; margin: 0; padding: 0 0 16px; border-bottom: 1px solid var(--border); }
+.objectives li { display: flex; align-items: center; gap: 10px; color: #aeb7b3; font-size: 10px; line-height: 1.4; }
+.objectives li > span { flex: 0 0 20px; width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid #434d4d; color: #c69b6c; font: 8px var(--font-geist-mono), monospace; }
+.objectives .done { color: #74857b; text-decoration: line-through; text-decoration-color: #58665c; }
+.objectives .done > span { border-color: #5d745f; background: #243529; color: #b7c39f; }
+.contextCard { display: flex; gap: 10px; margin: 14px 0; padding: 11px 9px; border: 1px solid #303a3c; background: #0c1317; }
+.contextIcon { flex: 0 0 25px; width: 25px; height: 25px; display: grid; place-items: center; color: #d9a56d; }
+.contextCard strong { color: #d3d8d2; font: 7px var(--font-geist-mono), monospace; letter-spacing: .09em; }
+.contextCard p { margin: 5px 0 0; color: #929e9d; font-size: 9px; line-height: 1.55; }
+.sharedInventory { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 10px 0; border-top: 1px solid var(--border); color: #a5afab; font: 7px var(--font-geist-mono), monospace; letter-spacing: .06em; }
+.sharedInventory svg { flex: 0 0 auto; color: #d2a46d; }
+.sharedInventory > span { flex: 1; }
+.sharedInventory b { color: #e0dbc9; font-size: 10px; }
+.sharedInventory small { color: #8f9998; font-size: 7px; font-weight: 400; }
+.actionButton { min-height: 39px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 7px; border: 1px solid #b8744c; background: #38251d; color: #edbd8a; font: 8px var(--font-geist-mono), monospace; letter-spacing: .06em; cursor: pointer; }
+.actionButton:disabled { border-color: #343e40; background: #171e21; color: #75817f; cursor: default; }
+.controlsNote { display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0; color: #7f8c8c; font-size: 8px; line-height: 1.45; }
+.controlsNote svg { flex: 0 0 auto; color: #cb9765; }
+.complete { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; padding: 9px; border: 1px solid #536951; background: #17221b; color: #d5c28f; }
+.complete b, .complete small { display: block; }
+.complete b { font: 8px var(--font-geist-mono), monospace; letter-spacing: .08em; }
+.complete small { margin-top: 3px; color: #97a494; font-size: 8px; }
+
+@media (max-width: 900px) {
+  .mission { width: min(100% - 32px, 700px); grid-template-columns: 1fr; }
+  .world { min-height: 520px; }
+  .objectivePanel { border-top: 1px solid var(--border); border-left: 0; }
+  .objectives { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sharedInventory { margin-top: 0; }
+}
+
+@media (max-width: 560px) {
+  .mission { width: min(100% - 20px, 520px); margin-bottom: 14px; }
+  .world { min-height: 480px; }
+  .worldTop { padding: 0 10px; font-size: 7px; }
+  .worldTop button { gap: 4px; padding: 7px; font-size: 7px; }
+  .worldReadout { top: 66px; left: 11px; font-size: 7px; }
+  .worldLegend { top: 66px; right: 10px; font-size: 6px; }
+  .worldPrompt { bottom: 89px; }
+  .cameraNote { left: 10px; bottom: 16px; gap: 4px; font-size: 6px; }
+  .dpad { right: 5px; bottom: 6px; transform: scale(.78); transform-origin: bottom right; }
+  .objectivePanel { padding: 20px 15px 14px; }
+  .objectives { gap: 9px; }
+  .objectives li { font-size: 9px; }
+}

@@ -5,6 +5,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BatteryChargin
 import type { MissionState } from '@/lib/mission'
 import { capped } from '@/lib/mission'
 import type { AresObjective, AresState } from '@/lib/ares-simulation'
+import { AresSurfaceExploration } from '@/components/ares-surface-exploration'
 import styles from './ares-first-playable.module.css'
 
 type Props = {
@@ -113,6 +114,7 @@ export function AresFirstPlayable({ mission, onUpdate, onNavigate, onPause }: Pr
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (!ares.surface.missionComplete) return
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(event.key) && !(event.target instanceof HTMLInputElement)) {
         event.preventDefault()
         const directions: Record<string, [number, number]> = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] }
@@ -122,7 +124,7 @@ export function AresFirstPlayable({ mission, onUpdate, onNavigate, onPause }: Pr
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [move])
+  }, [ares.surface.missionComplete, move])
 
   const interact = () => {
     if (!activeStation || !inRange || !selected) return
@@ -196,6 +198,7 @@ export function AresFirstPlayable({ mission, onUpdate, onNavigate, onPause }: Pr
   const objectiveReady = ares.objectives.lifeSupportInspected && ares.objectives.oxygenChecked && ares.objectives.powerLocated && ares.objectives.powerRepaired && ares.objectives.powerRestored
 
   return <section className={styles.screen} aria-label="ARES first-person habitat exploration">
+    <AresSurfaceExploration mission={mission} onUpdate={onUpdate} onNavigate={onNavigate} />
     <header className={styles.gameHeader}><div><div className={styles.kicker}>ARES / MISSION 01</div><h1>{ares.zone === 'habitat' ? 'Habitat interior' : 'Elysium surface'}</h1></div><div className={styles.headerActions}><span className={styles.zoneTag}><span/> {ares.zone === 'habitat' ? 'PRESSURIZED' : 'EVA ACTIVE'}</span><button className={styles.iconButton} aria-label={mission.paused ? 'Resume simulation' : 'Pause simulation'} onClick={onPause}>{mission.paused ? <Play size={16}/> : <Pause size={16}/>}</button><button className={styles.colonyButton} onClick={() => onNavigate('colony')}><Construction size={15}/> Colony control <ArrowUpRight size={14}/></button></div></header>
     <div className={styles.hud} aria-label="Survival status">
       <SurvivalMeter label="O₂" value={ares.survival.oxygen} icon={<Wind size={15}/>} warning={ares.survival.oxygen < 25}/>

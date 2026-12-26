@@ -1,9 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, Crosshair, Orbit, Radio, Rocket, ShieldCheck, RotateCcw } from 'lucide-react'
-import { clearLocalMissionSave, readLocalMissionSave } from '@/lib/local-mission-save'
+import { ArrowRight, Crosshair, Orbit, Radio, ShieldCheck, Volume2, VolumeX } from 'lucide-react'
 
 const features = [
   {
@@ -30,51 +29,69 @@ const features = [
 ]
 
 export default function LandingPage() {
-  const [hasSave, setHasSave] = useState(false)
-  const [status, setStatus] = useState('')
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const replayTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [soundEnabled, setSoundEnabled] = useState(false)
 
-  useEffect(() => {
-    setHasSave(Boolean(readLocalMissionSave()?.mission))
+  useEffect(() => () => {
+    if (replayTimeout.current) clearTimeout(replayTimeout.current)
   }, [])
 
-  const resetProgress = () => {
-    if (!window.confirm('Reset all saved ARES mission progress on this device? This cannot be undone.')) return
-    clearLocalMissionSave()
-    setHasSave(false)
-    setStatus('Saved mission progress has been reset on this device.')
+  const holdFinalShot = () => {
+    replayTimeout.current = setTimeout(() => {
+      const video = videoRef.current
+      if (!video) return
+      video.currentTime = 0
+      void video.play().catch(() => undefined)
+    }, 1500)
   }
 
   return (
     <main className="ares-landing">
       <section className="ares-hero" aria-labelledby="hero-title">
-        <div className="ares-hero-art" aria-hidden="true" />
+        <video
+          ref={videoRef}
+          className="ares-hero-video"
+          src="/ares-mission-hero.mp4"
+          autoPlay
+          muted={!soundEnabled}
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          tabIndex={-1}
+          onEnded={holdFinalShot}
+        />
         <div className="ares-hero-shade" aria-hidden="true" />
+        <button
+          className="ares-sound-toggle"
+          type="button"
+          aria-label={soundEnabled ? 'Mute Sound' : 'Enable Sound'}
+          aria-pressed={soundEnabled}
+          data-tooltip={soundEnabled ? 'Mute Sound' : 'Enable Sound'}
+          onClick={() => {
+            const nextSoundEnabled = !soundEnabled
+            if (videoRef.current) videoRef.current.muted = !nextSoundEnabled
+            setSoundEnabled(nextSoundEnabled)
+          }}
+        >
+          {soundEnabled ? <Volume2 size={19} aria-hidden="true" /> : <VolumeX size={19} aria-hidden="true" />}
+        </button>
         <header className="ares-nav">
           <Link className="ares-brand" href="/" aria-label="ARES Mission Control home">
             <span className="ares-brand-mark"><Crosshair size={20} /></span>
             <span>ARES <small>MISSION CONTROL</small></span>
           </Link>
-          <div className="ares-nav-status"><span className="badge-dot" /> EXPEDITION SIGNAL ACTIVE</div>
-          <Link className="ares-nav-link" href="/mission?new=1">NEW MISSION <ArrowRight size={14} /></Link>
         </header>
 
         <div className="ares-hero-copy">
-          <div className="mission-badge"><span className="badge-dot" /> HUMANITY&apos;S NEXT FRONTIER <span>—</span> MARS</div>
-          <h1 id="hero-title">ARES:<br /><span>MISSION CONTROL</span></h1>
-          <p className="ares-tagline">Beyond Earth. Beyond Limits.<br />Your Mission Begins Here.</p>
-          <p className="ares-description">Step into the life of an astronaut. Explore unknown planets, manage your space missions, survive extreme environments, and build your legacy among the stars.</p>
+          <div className="mission-badge">HUMANITY&apos;S NEXT FRONTIER — MARS</div>
+          <h1 id="hero-title">ARES: MISSION CONTROL</h1>
+          <p className="ares-tagline">A New World. A New Beginning.</p>
+          <p className="ares-description">Lead your mission on Mars. Explore the unknown, survive the harsh environment, and build humanity&apos;s next home.</p>
           <div className="ares-actions">
-            <Link className="btn-primary btn-large ares-start" href="/mission?new=1"><Rocket size={17} /> START MISSION <ArrowRight size={16} /></Link>
-            <a className="btn-ghost btn-large ares-explore" href="#features">EXPLORE THE UNIVERSE <ArrowDown size={15} /></a>
-            {hasSave && <Link className="ares-continue" href="/mission?continue=1"><RotateCcw size={15} /> CONTINUE MISSION</Link>}
-            {hasSave && <button className="ares-reset" type="button" onClick={resetProgress}>RESET PROGRESS</button>}
+            <Link className="btn-primary btn-large ares-start" href="/mission?new=1">START MISSION <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
-          <div className="ares-transmission"><span className="signal-dot" /> MARS EXPEDITION <b>·</b> ELYSIUM PLANITIA <b>·</b> FLIGHT 01</div>
-          {status && <p className="sr-only" role="status">{status}</p>}
         </div>
-
-        <div className="ares-hero-caption" aria-hidden="true"><span>FIG 01 / A NEW WORLD</span><span>18° 24′ 14″ N<br />77° 31′ 08″ E</span></div>
-        <a className="ares-scroll-cue" href="#features" aria-label="Scroll to game features"><span /> SCROLL TO EXPLORE</a>
       </section>
 
       <section className="ares-features" id="features" aria-labelledby="features-title">
