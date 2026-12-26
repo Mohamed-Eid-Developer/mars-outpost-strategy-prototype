@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Crosshair, Orbit, Radio, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Crosshair, Orbit, Radio, ShieldCheck, Volume2, VolumeX } from 'lucide-react'
 
 const features = [
   {
@@ -31,6 +31,7 @@ const features = [
 export default function LandingPage() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const replayTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [soundEnabled, setSoundEnabled] = useState(false)
 
   useEffect(() => () => {
     if (replayTimeout.current) clearTimeout(replayTimeout.current)
@@ -53,7 +54,7 @@ export default function LandingPage() {
           className="ares-hero-video"
           src="/ares-mission-hero.mp4"
           autoPlay
-          muted
+          muted={!soundEnabled}
           playsInline
           preload="auto"
           aria-hidden="true"
@@ -61,6 +62,20 @@ export default function LandingPage() {
           onEnded={holdFinalShot}
         />
         <div className="ares-hero-shade" aria-hidden="true" />
+        <button
+          className="ares-sound-toggle"
+          type="button"
+          aria-label={soundEnabled ? 'Mute Sound' : 'Enable Sound'}
+          aria-pressed={soundEnabled}
+          data-tooltip={soundEnabled ? 'Mute Sound' : 'Enable Sound'}
+          onClick={() => {
+            const nextSoundEnabled = !soundEnabled
+            if (videoRef.current) videoRef.current.muted = !nextSoundEnabled
+            setSoundEnabled(nextSoundEnabled)
+          }}
+        >
+          {soundEnabled ? <Volume2 size={19} aria-hidden="true" /> : <VolumeX size={19} aria-hidden="true" />}
+        </button>
         <header className="ares-nav">
           <Link className="ares-brand" href="/" aria-label="ARES Mission Control home">
             <span className="ares-brand-mark"><Crosshair size={20} /></span>
