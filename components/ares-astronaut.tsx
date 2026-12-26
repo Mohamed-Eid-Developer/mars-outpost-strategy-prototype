@@ -61,9 +61,12 @@ function RiggedSuit({ position, rotation, moving, running, jumpTrigger }: Astron
   const jumpStart = useRef<number | null>(null)
   const smoothPosition = useRef(new THREE.Vector3(...position))
   const smoothRotation = useRef(rotation)
+  const requiredAnimations = ['Idle', 'Walk', 'Run']
+  const missingAnimations = requiredAnimations.filter((name) => !gltf.animations.some((clip) => clip.name === name))
 
-  if (!actions.Idle || !actions.Walk || !actions.Run) {
-    throw new Error('The local astronaut GLB must include Idle, Walk, and Run animation clips.')
+  if (missingAnimations.length > 0) {
+    const availableAnimations = gltf.animations.map((clip) => clip.name)
+    throw new Error(`Astronaut animation clips missing: ${missingAnimations.join(', ')}. Available clips: ${availableAnimations.join(', ') || 'none'}.`)
   }
 
   useEffect(() => {
