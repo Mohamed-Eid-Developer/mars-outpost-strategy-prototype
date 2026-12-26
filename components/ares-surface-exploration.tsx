@@ -176,7 +176,7 @@ export function AresSurfaceExploration({ mission, onUpdate, onNavigate }: Props)
 
   return <section className={styles.mission} aria-label="Mission 01, first steps on Mars">
     <div className={styles.world}>
-      <AresMarsWorld interactive playerPosition={actorPosition} facing={facing} reducedMotion={reducedMotion} moving={moving} jumpTrigger={jumpTrigger} sampleCollected={surface.resourceSampleCollected} className={styles.canvas} />
+      <AresMarsWorld interactive playerPosition={actorPosition} facing={facing} reducedMotion={reducedMotion} moving={moving} running={runToggle || heldKeys.current.has('shift')} jumpTrigger={jumpTrigger} sampleCollected={surface.resourceSampleCollected} className={styles.canvas} />
       <div className={styles.worldTop}><div><span className={styles.live} /> MISSION 01 <b>/ FIRST STEPS ON MARS</b></div><button type="button" onClick={() => onNavigate('colony')}><House size={14} /> COLONY CONTROL <ArrowRight size={13} /></button></div>
       <div className={styles.worldReadout}><Crosshair size={13} /><span>ELYSIUM PLANITIA</span><b>{actor.x.toFixed(0)} / {actor.z.toFixed(0)}</b></div>
       <div className={styles.vitals} aria-label="Survival status">
