@@ -37,8 +37,12 @@ export function AresSurfaceExploration({ mission, onUpdate, onNavigate }: Props)
   const actorPosition: [number, number, number] = useMemo(() => [actor.x, 0, actor.z], [actor.x, actor.z])
   const [runToggle, setRunToggle] = useState(false)
   const [moving, setMoving] = useState(false)
+  const [movementSpeed, setMovementSpeed] = useState(0)
   const [jumpTrigger, setJumpTrigger] = useState(0)
   const heldKeys = useRef(new Set<string>())
+  const movementSpeedRef = useRef(0)
+  const movementDirection = useRef({ x: 0, z: 1 })
+  const movementTicks = useRef(0)
   const moveTimer = useRef<number | null>(null)
   const moveRef = useRef<(dx: number, dz: number, sprint?: boolean) => void>(() => undefined)
   const interactRef = useRef<() => void>(() => undefined)
@@ -118,6 +122,9 @@ export function AresSurfaceExploration({ mission, onUpdate, onNavigate }: Props)
     const movementKeys = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'])
     const stopMovement = () => {
       heldKeys.current.clear()
+      movementSpeedRef.current = 0
+      movementTicks.current = 0
+      setMovementSpeed(0)
       setMoving(false)
       setRunToggle(false)
       if (moveTimer.current !== null) window.clearInterval(moveTimer.current)
@@ -129,18 +136,40 @@ export function AresSurfaceExploration({ mission, onUpdate, onNavigate }: Props)
       if (movementKeys.has(key)) {
         event.preventDefault()
         heldKeys.current.add(key)
-        setMoving(true)
         if (moveTimer.current === null) {
           moveTimer.current = window.setInterval(() => {
             const keys = heldKeys.current
             const dx = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'))
             const dz = Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'))
-            if (!dx && !dz) return
-            const magnitude = Math.hypot(dx, dz)
+            const inputLength = Math.hypot(dx, dz)
+            const hasDirection = inputLength > 0
             const sprint = keys.has('shift') || runToggleRef.current
-            const stride = (sprint ? 6.2 : 3.6) * 0.1 / magnitude
-            moveRef.current(dx * stride, dz * stride, sprint)
-          }, 100)
+            if (hasDirection) {
+              const blend = 1 - Math.exp(-7 * 0.05)
+              movementDirection.current.x += (dx / inputLength - movementDirection.current.x) * blend
+              movementDirection.current.z += (dz / inputLength - movementDirection.current.z) * blend
+              const directionLength = Math.hypot(movementDirection.current.x, movementDirection.current.z) || 1
+              movementDirection.current.x /= directionLength
+              movementDirection.current.z /= directionLength
+            }
+            const targetSpeed = hasDirection ? sprint ? 6.2 : 3.6 : 0
+            const response = hasDirection ? 3.2 : 4.8
+            movementSpeedRef.current += (targetSpeed - movementSpeedRef.current) * (1 - Math.exp(-response * 0.05))
+            setMovementSpeed(movementSpeedRef.current)
+            setMoving(movementSpeedRef.current > 0.12)
+            movementTicks.current += 1
+            if (movementTicks.current % 2 === 0 && movementSpeedRef.current > 0.01) {
+              const distance = movementSpeedRef.current * 0.1
+              moveRef.current(movementDirection.current.x * distance, movementDirection.current.z * distance, sprint)
+            }
+            if (!hasDirection && movementSpeedRef.current < 0.045) {
+              movementSpeedRef.current = 0
+              setMovementSpeed(0)
+              setMoving(false)
+              if (moveTimer.current !== null) window.clearInterval(moveTimer.current)
+              moveTimer.current = null
+            }
+          }, 50)
         }
       } else if (key === 'shift') {
         heldKeys.current.add('shift')
@@ -156,10 +185,8 @@ export function AresSurfaceExploration({ mission, onUpdate, onNavigate }: Props)
       const key = event.key.toLowerCase()
       heldKeys.current.delete(key)
       if (key === 'shift') heldKeys.current.delete('shift')
-      if (!Array.from(heldKeys.current).some((held) => movementKeys.has(held))) {
-        setMoving(false)
-        if (moveTimer.current !== null) window.clearInterval(moveTimer.current)
-        moveTimer.current = null
+      if (key === 'shift' && !Array.from(heldKeys.current).some((held) => movementKeys.has(held))) {
+        setRunToggle(false)
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -178,7 +205,7 @@ export function AresSurfaceExploration({ mission, onUpdate, onNavigate }: Props)
 
   return <section className={styles.mission} aria-label="Mission 01, first steps on Mars">
     <div className={styles.world}>
-      <AresMarsWorld interactive playerPosition={actorPosition} facing={facing} reducedMotion={reducedMotion} moving={moving} running={runToggle || heldKeys.current.has('shift')} jumpTrigger={jumpTrigger} sampleCollected={surface.resourceSampleCollected} className={styles.canvas} onGraphicsFailure={reportGraphicsFailure} />
+      <AresMarsWorld interactive playerPosition={actorPosition} facing={facing} reducedMotion={reducedMotion} moving={moving} running={runToggle || heldKeys.current.has('shift')} movementSpeed={movementSpeed} jumpTrigger={jumpTrigger} sampleCollected={surface.resourceSampleCollected} className={styles.canvas} onGraphicsFailure={reportGraphicsFailure} />
       {graphicsError && <div className={styles.graphicsWarning} role="alert"><strong>3D simulation unavailable</strong><span>{graphicsError}</span></div>}
       <div className={styles.worldTop}><div><span className={styles.live} /> MISSION 01 <b>/ FIRST STEPS ON MARS</b></div><button type="button" onClick={() => onNavigate('colony')}><House size={14} /> COLONY CONTROL <ArrowRight size={13} /></button></div>
       <div className={styles.worldReadout}><Crosshair size={13} /><span>ELYSIUM PLANITIA</span><b>{actor.x.toFixed(0)} / {actor.z.toFixed(0)}</b></div>
