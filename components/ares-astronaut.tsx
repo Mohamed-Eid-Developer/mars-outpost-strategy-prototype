@@ -11,15 +11,22 @@ type AstronautProps = {
   rotation: number
   moving: boolean
   running: boolean
+  movementSpeed: number
   jumpTrigger: number
 }
 
-function RiggedSuit({ position, rotation, moving, running, jumpTrigger }: AstronautProps) {
+function RiggedSuit({ position, rotation, moving, running, movementSpeed, jumpTrigger }: AstronautProps) {
   const gltf = useGLTF('/models/ares-astronaut-rigged.glb')
   const astronautScene = useMemo(() => {
     const scene = cloneSkinnedScene(gltf.scene)
+    const expectedBones = ['Hips', 'Chest', 'Head', 'UpperArm_L', 'LowerArm_L', 'Hand_L', 'UpperArm_R', 'LowerArm_R', 'Hand_R', 'UpperLeg_L', 'LowerLeg_L', 'Foot_L', 'UpperLeg_R', 'LowerLeg_R', 'Foot_R']
+    const missingBones = expectedBones.filter((name) => !scene.getObjectByName(name))
+    const skinnedMesh = scene.getObjectByName('Spacewalk_Astronaut_Body')
+    if (missingBones.length > 0 || !(skinnedMesh instanceof THREE.SkinnedMesh) || skinnedMesh.skeleton.bones.length < 15) {
+      throw new Error(`The local astronaut GLB must include a 15-bone humanoid rig and skinned body mesh. Missing bones: ${missingBones.join(', ') || 'none'}; skinned mesh: ${skinnedMesh?.type ?? 'missing'}.`)
+    }
     const chest = scene.getObjectByName('Chest')
-    if (!chest) throw new Error('The local astronaut model is missing its chest bone.')
+    if (!chest) throw new Error('The local astronaut GLB is missing its Chest bone.')
 
     const canvas = document.createElement('canvas')
     canvas.width = 256
@@ -72,13 +79,22 @@ function RiggedSuit({ position, rotation, moving, running, jumpTrigger }: Astron
   useEffect(() => {
     const nextAction = actions[running && moving ? 'Run' : moving ? 'Walk' : 'Idle']
     if (!nextAction || nextAction === activeAction.current) return
-    nextAction.reset().fadeIn(0.24).play()
-    activeAction.current?.fadeOut(0.24)
+    nextAction.enabled = true
+    nextAction.setLoop(THREE.LoopRepeat, Infinity)
+    nextAction.setEffectiveWeight(1)
+    nextAction.fadeIn(0.38).play()
+    activeAction.current?.fadeOut(0.38)
     activeAction.current = nextAction
   }, [actions, moving, running])
 
   useFrame((state, delta) => {
     if (!group.current) return
+    const referenceSpeed = running ? 6.2 : 3.6
+    const gaitScale = moving ? THREE.MathUtils.clamp(movementSpeed / referenceSpeed, 0.3, 1.12) : 1
+    const action = activeAction.current
+    if (action) {
+      action.setEffectiveTimeScale(THREE.MathUtils.damp(action.getEffectiveTimeScale(), gaitScale, 5.5, delta))
+    }
     if (lastJump.current !== jumpTrigger) {
       lastJump.current = jumpTrigger
       jumpStart.current = state.clock.elapsedTime

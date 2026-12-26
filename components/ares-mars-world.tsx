@@ -8,7 +8,7 @@ import { AresAstronaut } from '@/components/ares-astronaut'
 import { MarsHabitat, MarsLander, MarsRidgeRange, MarsRockField, MarsTerrain, OxygenGenerator, ResourceSample } from '@/components/ares-mars-environment'
 import { marsTerrainHeight } from '@/lib/mars-terrain'
 
-function Scene({ interactive, playerPosition = [0, 0, 0] as [number, number, number], facing = 0, reducedMotion = false, moving = false, running = false, jumpTrigger = 0, sampleCollected = false }: { interactive: boolean; playerPosition?: [number, number, number]; facing?: number; reducedMotion?: boolean; moving?: boolean; running?: boolean; jumpTrigger?: number; sampleCollected?: boolean }) {
+function Scene({ interactive, playerPosition = [0, 0, 0] as [number, number, number], facing = 0, reducedMotion = false, moving = false, running = false, movementSpeed = 0, jumpTrigger = 0, sampleCollected = false }: { interactive: boolean; playerPosition?: [number, number, number]; facing?: number; reducedMotion?: boolean; moving?: boolean; running?: boolean; movementSpeed?: number; jumpTrigger?: number; sampleCollected?: boolean }) {
   const controls = useRef<{ target: THREE.Vector3; update: () => void } | null>(null)
   const camera = useRef<THREE.PerspectiveCamera>(null)
   const dustRef = useRef<THREE.Points>(null)
@@ -81,7 +81,7 @@ function Scene({ interactive, playerPosition = [0, 0, 0] as [number, number, num
       <ResourceSample collected={sampleCollected} />
       <MarsRockField />
       <Suspense fallback={<Html center><div role="status" style={{ padding: '10px 14px', border: '1px solid #d7a36f', background: '#10181ee8', color: '#f0dfc7', font: '10px ui-monospace, monospace', letterSpacing: '.08em', whiteSpace: 'nowrap' }}>LOADING RIGGED ARES ASTRONAUT…</div></Html>}>
-        <AresAstronaut position={terrainPosition} rotation={facing} moving={moving} running={running} jumpTrigger={jumpTrigger} />
+        <AresAstronaut position={terrainPosition} rotation={facing} moving={moving} running={running} movementSpeed={movementSpeed} jumpTrigger={jumpTrigger} />
       </Suspense>
       <points ref={dustRef} visible={!reducedMotion}>
         <bufferGeometry>
@@ -97,8 +97,8 @@ function Scene({ interactive, playerPosition = [0, 0, 0] as [number, number, num
         enableDamping
         dampingFactor={0.085}
         rotateSpeed={0.48}
-        minDistance={5.5}
-        maxDistance={19}
+        minDistance={4.8}
+        maxDistance={16}
         minPolarAngle={0.28}
         maxPolarAngle={1.49}
       />
@@ -128,10 +128,10 @@ function SceneFallback({ interactive }: { interactive: boolean }) {
   return <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: interactive ? '#11191d' : "#301d1a url('/textures/mars-regolith-albedo.png') center / cover no-repeat" }} />
 }
 
-export function AresMarsWorld({ interactive = false, playerPosition, facing = 0, className, reducedMotion = false, moving = false, running = false, jumpTrigger = 0, sampleCollected = false, onGraphicsFailure }: { interactive?: boolean; playerPosition?: [number, number, number]; facing?: number; className?: string; reducedMotion?: boolean; moving?: boolean; running?: boolean; jumpTrigger?: number; sampleCollected?: boolean; onGraphicsFailure?: (reason: string) => void }) {
+export function AresMarsWorld({ interactive = false, playerPosition, facing = 0, className, reducedMotion = false, moving = false, running = false, movementSpeed = 0, jumpTrigger = 0, sampleCollected = false, onGraphicsFailure }: { interactive?: boolean; playerPosition?: [number, number, number]; facing?: number; className?: string; reducedMotion?: boolean; moving?: boolean; running?: boolean; movementSpeed?: number; jumpTrigger?: number; sampleCollected?: boolean; onGraphicsFailure?: (reason: string) => void }) {
   const currentPosition = playerPosition ?? [0, 0, 0]
   const terrainPosition: [number, number, number] = [currentPosition[0], marsTerrainHeight(currentPosition[0], currentPosition[2]), currentPosition[2]]
-  const cameraPosition: [number, number, number] = interactive ? [0, 8, 16] : [4, 7, 18]
+  const cameraPosition: [number, number, number] = interactive ? [0, 5.8, 10.6] : [4, 7, 18]
   const fallback = <SceneFallback interactive={interactive} />
 
   return <div className={className} aria-hidden={interactive ? undefined : true}>
@@ -148,7 +148,7 @@ export function AresMarsWorld({ interactive = false, playerPosition, facing = 0,
           gl.shadowMap.type = THREE.PCFSoftShadowMap
         }}
       >
-        <Scene interactive={interactive} playerPosition={terrainPosition} facing={facing} reducedMotion={reducedMotion} moving={moving} running={running} jumpTrigger={jumpTrigger} sampleCollected={sampleCollected} />
+        <Scene interactive={interactive} playerPosition={terrainPosition} facing={facing} reducedMotion={reducedMotion} moving={moving} running={running} movementSpeed={movementSpeed} jumpTrigger={jumpTrigger} sampleCollected={sampleCollected} />
       </Canvas>
     </SceneErrorBoundary>
   </div>
