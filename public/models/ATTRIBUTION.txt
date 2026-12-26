@@ -1,0 +1,10 @@
+ARES astronaut suit asset
+
+Z2 Spacesuit GLB — NASA / Langley Research Center / Advanced Concepts Lab.
+Official source: https://science.nasa.gov/3d-resources/z2-spacesuit/
+NASA describes its 3D Resources assets as free to download and use; follow the NASA Images and Media Usage Guidelines. Use does not imply NASA endorsement.
+
+Local asset: /models/ares-z2.glb
+The source GLB was optimized locally with glTF Transform: geometry quantization, mesh simplification, and WebP texture resizing. The optimized model is approximately 704 KB and has no runtime dependency on remote model or decoder URLs.
+
+Mars regolith albedo texture: generated specifically for this project and stored locally at /textures/mars-regolith-albedo.png.
