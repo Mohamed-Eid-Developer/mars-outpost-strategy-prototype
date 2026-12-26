@@ -2,7 +2,7 @@
 
 import { Component, Suspense, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Html, useGLTF } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { marsTerrainHeight } from '@/lib/mars-terrain'
 
@@ -256,16 +256,7 @@ function ProceduralAstronaut({ position, rotation, moving, running, jumpTrigger 
 }
 
 function SuitLoadingPose({ position }: { position: [number, number, number] }) {
-  return (
-    <>
-      <ProceduralAstronaut position={position} rotation={0} moving={false} running={false} jumpTrigger={0} />
-      <Html position={[position[0], position[1] + 2.22, position[2]]} center distanceFactor={9}>
-        <div role="status" aria-live="polite" style={{ padding: '5px 8px', border: '1px solid #d4a57588', background: '#10181edd', color: '#ecd0a7', font: '9px ui-monospace, monospace', letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>
-          LOADING ARES SUIT SYSTEMS
-        </div>
-      </Html>
-    </>
-  )
+  return <ProceduralAstronaut position={position} rotation={0} moving={false} running={false} jumpTrigger={0} />
 }
 
 type BoundaryProps = { fallback: ReactNode; children: ReactNode }
