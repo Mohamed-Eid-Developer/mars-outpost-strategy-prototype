@@ -2,31 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Crosshair, Orbit, Radio, ShieldCheck, Volume2, VolumeX } from 'lucide-react'
-
-const features = [
-  {
-    number: '01',
-    title: 'SPACE EXPLORATION',
-    description: 'Explore mysterious planets, discover new environments, and experience the unknown.',
-    className: 'feature-exploration',
-    Icon: Orbit,
-  },
-  {
-    number: '02',
-    title: 'ASTRONAUT LIFE',
-    description: 'Experience the challenges and responsibilities of living and working in space.',
-    className: 'feature-astronaut',
-    Icon: ShieldCheck,
-  },
-  {
-    number: '03',
-    title: 'MISSION CONTROL',
-    description: 'Manage missions, track progress, and save your exploration records.',
-    className: 'feature-control',
-    Icon: Radio,
-  },
-]
+import { ArrowRight, Crosshair, Volume2, VolumeX } from 'lucide-react'
 
 export default function LandingPage() {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -87,33 +63,11 @@ export default function LandingPage() {
           <div className="mission-badge">HUMANITY&apos;S NEXT FRONTIER — MARS</div>
           <h1 id="hero-title">ARES: MISSION CONTROL</h1>
           <p className="ares-tagline">A New World. A New Beginning.</p>
-          <p className="ares-description">Lead your mission on Mars. Explore the unknown, survive the harsh environment, and build humanity&apos;s next home.</p>
+          <p className="ares-description">Explore Mars, secure your first sample, and keep your crew alive.</p>
           <div className="ares-actions">
             <Link className="btn-primary btn-large ares-start" href="/mission?new=1">START MISSION <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
         </div>
-      </section>
-
-      <section className="ares-features" id="features" aria-labelledby="features-title">
-        <div className="ares-features-heading">
-          <div>
-            <div className="eyebrow orange-text">YOUR FRONTIER IS WAITING</div>
-            <h2 id="features-title">A life among the stars.</h2>
-          </div>
-          <p>One crew. An unforgiving planet. A future shaped by every choice.</p>
-        </div>
-        <div className="ares-feature-grid">
-          {features.map(({ number, title, description, className, Icon }) => (
-            <article className={`ares-feature-card ${className}`} key={title}>
-              <div className="ares-feature-art" aria-hidden="true" />
-              <div className="ares-feature-content">
-                <div className="ares-feature-top"><span>{number} / ARES PROGRAM</span><Icon size={18} /></div>
-                <div><h3>{title}</h3><p>{description}</p></div>
-              </div>
-            </article>
-          ))}
-        </div>
-        <footer className="ares-footer"><span>ARES: MISSION CONTROL</span><span>BUILT FOR THE UNKNOWN <b>·</b> EST. 2041</span></footer>
       </section>
     </main>
   )

@@ -11,6 +11,7 @@
 
 .world { min-width: 0; min-height: 620px; position: relative; overflow: hidden; isolation: isolate; background: #301d1a url('/ares-mars-landing.png') center / cover; }
 .canvas { position: absolute; inset: 0; z-index: -1; }
+.canvas canvas { width: 100%; height: 100%; }
 .world::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, #0b1116b8, transparent 30%, transparent 60%, #0b1116d9), linear-gradient(90deg, #10181e5c, transparent 45%); }
 .worldTop { position: absolute; inset: 0 0 auto; min-height: 53px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 17px; border-bottom: 1px solid #e7e1d322; background: #10181e61; color: #e1dfd5; font: 8px var(--font-geist-mono), monospace; letter-spacing: .1em; }
 .worldTop > div { display: flex; align-items: center; gap: 8px; }
@@ -20,6 +21,13 @@
 .worldReadout { position: absolute; top: 72px; left: 18px; display: flex; align-items: center; gap: 8px; color: #d5d7ca; font: 8px var(--font-geist-mono), monospace; letter-spacing: .09em; text-shadow: 0 1px 6px #090d10; }
 .worldReadout svg { color: #e5ae72; }
 .worldReadout b { color: #e7bb84; font-weight: 500; }
+.vitals { position: absolute; top: 105px; left: 18px; width: 156px; display: flex; flex-direction: column; gap: 6px; }
+.vitalBar { padding: 5px 7px; border: 1px solid #e7e1d322; background: #10181e9c; color: #e3e0d6; backdrop-filter: blur(6px); }
+.vitalLabel { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; color: #d7d7cb; font: 7px var(--font-geist-mono), monospace; letter-spacing: .08em; }
+.vitalTrack { height: 2px; background: #d2c9b533; }
+.vitalTrack > span { height: 100%; display: block; background: #d59a62; transition: width .18s linear; }
+.currentObjective { display: flex; flex-direction: column; gap: 5px; margin: -4px 0 12px; padding: 9px 10px; border-left: 2px solid #c88752; background: #211a16; color: #e5d7bf; font-size: 10px; line-height: 1.4; }
+.currentObjective > span { color: #c79c69; font: 7px var(--font-geist-mono), monospace; letter-spacing: .1em; }
 .worldPrompt { position: absolute; left: 50%; bottom: 71px; width: min(360px, calc(100% - 36px)); transform: translateX(-50%); display: flex; flex-direction: column; gap: 5px; padding: 11px 15px; border: 1px solid #e8b17655; background: #10181edb; text-align: center; backdrop-filter: blur(8px); }
 .worldPrompt > span { color: #f0c28a; font: 9px var(--font-geist-mono), monospace; letter-spacing: .1em; }
 .worldPrompt small { color: #d7d7cb; font-size: 10px; line-height: 1.5; }
@@ -32,6 +40,7 @@
 .cameraNote { position: absolute; bottom: 21px; left: 17px; display: flex; align-items: center; gap: 7px; color: #c1c7c1; font: 7px var(--font-geist-mono), monospace; letter-spacing: .08em; }
 .cameraNote svg { color: #e7b67b; }
 .cameraNote b { color: #e7b67b; font-weight: 500; }
+.mobileControls { display: none; }
 .dpad { position: absolute; right: 15px; bottom: 14px; width: 100px; height: 78px; display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 22px); gap: 2px; justify-content: center; opacity: .9; }
 .dpad button, .dpad > span { display: grid; place-items: center; border: 1px solid #d7d2c84c; background: #151c1dbb; color: #efe6d4; cursor: pointer; }
 .dpad button:first-child { grid-column: 2; }
@@ -39,8 +48,11 @@
 .dpad > span { grid-row: 2; grid-column: 2; color: #dcab73; }
 .dpad button:nth-child(4) { grid-row: 2; grid-column: 3; }
 .dpad button:last-child { grid-row: 3; grid-column: 2; }
-.north { transform: rotate(90deg); }
 .south { transform: rotate(90deg); }
+.playerActions { display: none; }
+.playerActions button { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; border: 1px solid #d7d2c84c; background: #151c1ddb; color: #efe6d4; font: 7px var(--font-geist-mono), monospace; letter-spacing: .04em; cursor: pointer; touch-action: manipulation; }
+.playerActions button[aria-pressed="true"] { border-color: #e2ad70; background: #38291e; color: #f0c28a; }
+.playerActions button:disabled { opacity: .45; cursor: not-allowed; }
 .objectivePanel { display: flex; flex-direction: column; padding: 24px 20px 16px; border-left: 1px solid var(--border); background: #10181e; }
 .panelKicker { color: var(--subtle); font: 8px var(--font-geist-mono), monospace; letter-spacing: .13em; }
 .objectivePanel h2 { margin: 12px 0 17px; color: #ebe9e0; font-size: 30px; font-weight: 500; letter-spacing: -.055em; line-height: 1.05; }
@@ -78,6 +90,7 @@
   .objectivePanel { border-top: 1px solid var(--border); border-left: 0; }
   .objectives { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sharedInventory { margin-top: 0; }
+  .playerActions { position: absolute; right: 143px; bottom: 14px; display: flex; flex-direction: column; gap: 5px; }
 }
 
 @media (max-width: 560px) {
@@ -87,9 +100,13 @@
   .worldTop button { gap: 4px; padding: 7px; font-size: 7px; }
   .worldReadout { top: 66px; left: 11px; font-size: 7px; }
   .worldLegend { top: 66px; right: 10px; font-size: 6px; }
-  .worldPrompt { bottom: 89px; }
-  .cameraNote { left: 10px; bottom: 16px; gap: 4px; font-size: 6px; }
-  .dpad { right: 5px; bottom: 6px; transform: scale(.78); transform-origin: bottom right; }
+  .vitals { top: 105px; left: 10px; width: 126px; gap: 4px; }
+  .vitalBar { padding: 4px 6px; }
+  .worldPrompt { bottom: 122px; }
+  .cameraNote { left: 10px; bottom: 10px; max-width: 96px; align-items: flex-start; gap: 4px; font-size: 6px; line-height: 1.4; white-space: normal; }
+  .desktopControls { display: none; }
+  .mobileControls { display: inline; }
+  .dpad { right: 6px; bottom: 6px; width: 132px; height: 114px; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 36px); gap: 3px; }
   .objectivePanel { padding: 20px 15px 14px; }
   .objectives { gap: 9px; }
   .objectives li { font-size: 9px; }
