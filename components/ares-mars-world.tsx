@@ -141,7 +141,7 @@ export function AresMarsWorld({ interactive = false, playerPosition, facing = 0,
         shadows
         dpr={[1, 1.35]}
         camera={{ position: cameraPosition, fov: 48, near: 0.1, far: 180 }}
-        gl={{ antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false }}
+        gl={{ antialias: false, alpha: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping
           gl.toneMappingExposure = 1.08
