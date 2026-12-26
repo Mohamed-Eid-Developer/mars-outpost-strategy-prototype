@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BatteryCharging, Check, ChevronLeft, CircleHelp, Construction, Droplets, Gauge, House, Leaf, MapPin, Package, Pause, Play, Radio, Shield, Sparkles, Sun, Wind, Wrench, Zap } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Check, ChevronLeft, CircleHelp, Construction, Droplets, Gauge, House, Leaf, MapPin, Package, Pause, Play, Radio, Shield, Sparkles, Sun, Wind, Wrench, Zap } from 'lucide-react'
 import type { MissionState } from '@/lib/mission'
 import { capped } from '@/lib/mission'
 import type { AresObjective, AresState } from '@/lib/ares-simulation'
@@ -50,8 +50,6 @@ const stationDetails: Record<string, { title: string; description: string; actio
 }
 
 const clamp = (value: number) => Math.max(0, Math.min(100, value))
-const accessiblePercent = (value: number) => `${Math.round(value)}%`
-
 export function AresBriefing({ onStart, onBack }: { onStart: () => void; onBack: () => void }) {
   return <section className={styles.briefing} aria-labelledby="mission-briefing-title">
     <button className={styles.back} onClick={onBack}><ChevronLeft size={15}/> Return to title</button>
@@ -197,17 +195,9 @@ export function AresFirstPlayable({ mission, onUpdate, onNavigate, onPause }: Pr
   const canInteract = Boolean(activeStation && inRange && mission.status === 'active' && !mission.paused)
   const objectiveReady = ares.objectives.lifeSupportInspected && ares.objectives.oxygenChecked && ares.objectives.powerLocated && ares.objectives.powerRepaired && ares.objectives.powerRestored
 
-  return <section className={styles.screen} aria-label="ARES first-person habitat exploration">
+  return <section className={styles.screen} aria-label="ARES third-person Mars exploration">
     <AresSurfaceExploration mission={mission} onUpdate={onUpdate} onNavigate={onNavigate} />
-    <header className={styles.gameHeader}><div><div className={styles.kicker}>ARES / MISSION 01</div><h1>{ares.zone === 'habitat' ? 'Habitat interior' : 'Elysium surface'}</h1></div><div className={styles.headerActions}><span className={styles.zoneTag}><span/> {ares.zone === 'habitat' ? 'PRESSURIZED' : 'EVA ACTIVE'}</span><button className={styles.iconButton} aria-label={mission.paused ? 'Resume simulation' : 'Pause simulation'} onClick={onPause}>{mission.paused ? <Play size={16}/> : <Pause size={16}/>}</button><button className={styles.colonyButton} onClick={() => onNavigate('colony')}><Construction size={15}/> Colony control <ArrowUpRight size={14}/></button></div></header>
-    <div className={styles.hud} aria-label="Survival status">
-      <SurvivalMeter label="O₂" value={ares.survival.oxygen} icon={<Wind size={15}/>} warning={ares.survival.oxygen < 25}/>
-      <SurvivalMeter label="HEALTH" value={ares.survival.health} icon={<ActivityIcon/>} warning={ares.survival.health < 30}/>
-      <SurvivalMeter label="HUNGER" value={100 - ares.survival.hunger} icon={<Leaf size={15}/>} warning={ares.survival.hunger > 76}/>
-      <SurvivalMeter label="HYDRATION" value={100 - ares.survival.hydration} icon={<Droplets size={15}/>} warning={ares.survival.hydration > 76}/>
-      <SurvivalMeter label="ENERGY" value={ares.survival.energy} icon={<BatteryCharging size={15}/>} warning={ares.survival.energy < 25}/>
-      <SurvivalMeter label="SUIT" value={ares.survival.suitIntegrity} icon={<Shield size={15}/>} warning={ares.survival.suitIntegrity < 30}/>
-    </div>
+    <header className={styles.gameHeader}><div><div className={styles.kicker}>ARES / MISSION 01</div><h1>{!ares.surface.landerExited && !ares.surface.missionComplete ? 'Lander cabin' : ares.zone === 'habitat' ? 'Habitat interior' : 'Elysium surface'}</h1></div><div className={styles.headerActions}><span className={styles.zoneTag}><span/> {ares.zone === 'habitat' ? 'PRESSURIZED' : 'EVA ACTIVE'}</span><button className={styles.iconButton} aria-label={mission.paused ? 'Resume simulation' : 'Pause simulation'} onClick={onPause}>{mission.paused ? <Play size={16}/> : <Pause size={16}/>}</button><button className={styles.colonyButton} onClick={() => onNavigate('colony')}><Construction size={15}/> Colony control <ArrowUpRight size={14}/></button></div></header>
     <div className={styles.playLayout}>
       <section className={styles.worldPanel} aria-label={`${ares.zone} navigation map`}>
         <div className={styles.mapHeader}><div><span className={styles.liveDot}/> {ares.zone === 'habitat' ? 'HABITAT NAVIGATION MAP' : 'EVA SURVEY MAP'}</div><span>WASD / ARROW KEYS TO MOVE</span></div>
@@ -306,10 +296,6 @@ export function AresColony({ mission, onUpdate, onNavigate }: Pick<Props, 'missi
   </section>
 }
 
-function SurvivalMeter({ label, value, icon, warning }: { label: string; value: number; icon: ReactNode; warning: boolean }) {
-  return <div className={`${styles.meter} ${warning ? styles.meterWarning : ''}`} aria-label={`${label} ${accessiblePercent(value)}`}><span className={styles.meterIcon}>{icon}</span><span className={styles.meterValue}>{Math.round(value)}<small>%</small></span><span className={styles.meterLabel}>{label}</span><span className={styles.meterTrack}><i style={{ width: `${clamp(value)}%` }}/></span></div>
-}
-
 function ColonyResource({ label, value, unit, icon, percent }: { label: string; value: number; unit: string; icon: ReactNode; percent: number }) {
   const critical = percent < 25
   return <div className={`${styles.resourceCard} ${critical ? styles.resourceCritical : ''}`}><span className={styles.resourceIcon}>{icon}</span><span className={styles.resourceValue}>{value}<small>{unit}</small></span><span className={styles.resourceLabel}>{label}</span><span className={styles.resourceTrack}><i style={{ width: `${clamp(percent)}%` }}/></span></div>
@@ -318,5 +304,3 @@ function ColonyResource({ label, value, unit, icon, percent }: { label: string; 
 function AlertLine({ tone, title, detail }: { tone: 'warn' | 'good'; title: string; detail: string }) {
   return <div className={`${styles.alertLine} ${tone === 'warn' ? styles.alertWarn : styles.alertGood}`}><span/><span><b>{title}</b><small>{detail}</small></span></div>
 }
-
-function ActivityIcon() { return <Gauge size={15}/> }

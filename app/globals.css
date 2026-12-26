@@ -104,8 +104,8 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 @keyframes land-zoom { from { transform: scale(1.035); } to { transform: scale(1); } }
 
 /* Public ARES launch experience */
-.ares-landing { --ares-ink: #080d12; --ares-surface: #10181e; --ares-copy: #edf0ec; --ares-muted: #aab4b5; --ares-accent: #ef7948; background: var(--ares-ink); color: var(--ares-copy); }
-.ares-hero { min-height: min(850px,100svh); min-height: max(700px,100svh); position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; background: var(--ares-ink); }
+.ares-landing { --ares-ink: #080d12; --ares-surface: #10181e; --ares-copy: #edf0ec; --ares-muted: #aab4b5; --ares-accent: #ef7948; min-height: 100svh; background: var(--ares-ink); color: var(--ares-copy); }
+.ares-hero { height: 100svh; min-height: 560px; position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; background: var(--ares-ink); }
 .ares-hero-video, .ares-hero-shade { position: absolute; inset: 0; z-index: -1; }
 .ares-hero-video { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .ares-sound-toggle { position: absolute; right: clamp(20px,4vw,56px); bottom: clamp(84px,11vh,112px); z-index: 2; display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid rgba(237,240,236,.42); border-radius: 50%; background: rgba(8,13,18,.58); color: var(--ares-copy); cursor: pointer; backdrop-filter: blur(10px); transition: background .2s ease, border-color .2s ease, transform .2s ease; }
@@ -113,7 +113,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 .ares-sound-toggle:hover, .ares-sound-toggle:focus-visible { border-color: rgba(239,121,72,.82); background: rgba(16,24,30,.9); transform: translateY(-2px); }
 .ares-sound-toggle:hover::before, .ares-sound-toggle:focus-visible::before { opacity: 1; transform: translateY(0); }
 .ares-sound-toggle:focus-visible { outline: 2px solid var(--ares-accent); outline-offset: 3px; }
-.ares-hero-shade { background: linear-gradient(90deg,rgba(8,13,18,.9) 0%,rgba(8,13,18,.76) 32%,rgba(8,13,18,.34) 60%,rgba(8,13,18,.08) 100%),linear-gradient(0deg,rgba(8,13,18,.72) 0%,transparent 38%,rgba(8,13,18,.2) 100%); }
+.ares-hero-shade { background: linear-gradient(90deg,rgba(8,13,18,.9) 0%,rgba(8,13,18,.76) 32%,rgba(8,13,18,.34) 60%,rgba(8,13,18,.08) 100%),linear-gradient(0deg,#080d12 0%,#080d12 7%,rgba(8,13,18,.48) 11%,transparent 16%,rgba(8,13,18,.2) 100%); }
 .ares-nav { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 clamp(22px,6vw,88px); border-bottom: 1px solid rgba(230,235,235,.13); background: rgba(8,13,18,.26); }
 .ares-brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ares-copy); text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .13em; }
 .ares-brand > span:last-child { display: flex; flex-direction: column; gap: 4px; }
@@ -126,37 +126,13 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 .ares-actions { display: flex; margin-top: 24px; }
 .ares-start { min-height: 56px; gap: 12px; box-shadow: 0 0 25px rgba(239,121,72,.2); text-decoration: none; transition: transform .2s,box-shadow .2s,background .2s; }
 .ares-start:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(239,121,72,.4); }
-.ares-features { padding: 98px clamp(22px,8vw,120px) 26px; background: #080d12; scroll-margin-top: 12px; }
-.ares-features-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; max-width: 1260px; margin: 0 auto 32px; }
-.ares-features-heading h2 { margin: 8px 0 0; font-size: clamp(28px,4vw,44px); font-weight: 500; letter-spacing: -.045em; }
-.ares-features-heading > p { max-width: 320px; margin: 0 0 5px; color: #aab4b5; font-size: 12px; line-height: 1.7; }
-.ares-feature-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; max-width: 1260px; margin: 0 auto; }
-.ares-feature-card { min-height: 320px; position: relative; display: flex; align-items: flex-end; overflow: hidden; border: 1px solid rgba(151,165,169,.18); background: #10181e; }
-.ares-feature-art { position: absolute; inset: 0; background-image: linear-gradient(0deg,rgba(8,13,18,.96),rgba(8,13,18,.04) 85%),url('/ares-mars-landing.png'); background-size: cover; transition: transform .7s ease; }
-.ares-feature-card:hover .ares-feature-art { transform: scale(1.045); }
-.feature-exploration .ares-feature-art { background-position: center,65% 56%; }
-.feature-astronaut .ares-feature-art { background-position: center,90% 50%; }
-.feature-control .ares-feature-art { background-position: center,35% 68%; }
-.ares-feature-content { position: relative; width: 100%; padding: 19px 20px 21px; }
-.ares-feature-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 52px; color: rgba(239,240,236,.8); font-family: var(--font-geist-mono),monospace; font-size: 8px; letter-spacing: .12em; }
-.ares-feature-top svg { color: var(--ares-accent); }
-.ares-feature-content h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; letter-spacing: .08em; }
-.ares-feature-content p { max-width: 300px; margin: 0; color: #b1bbb8; font-size: 11px; line-height: 1.7; }
-.ares-footer { display: flex; justify-content: space-between; gap: 14px; max-width: 1260px; margin: 42px auto 0; padding: 18px 0 5px; border-top: 1px solid rgba(151,165,169,.15); color: #85939a; font-family: var(--font-geist-mono),monospace; font-size: 8px; letter-spacing: .11em; }
-.ares-footer b { color: var(--ares-accent); font-weight: 500; }
 @media (max-width: 760px) {
-  .ares-hero { min-height: 760px; min-height: max(760px,100svh); }
+  .ares-hero { min-height: 100svh; }
   .ares-hero-video { object-position: 58% center; }
   .ares-hero-shade { background: linear-gradient(90deg,rgba(8,13,18,.88),rgba(8,13,18,.62) 58%,rgba(8,13,18,.26)),linear-gradient(0deg,rgba(8,13,18,.76),transparent 48%,rgba(8,13,18,.28)); }
   .ares-nav { min-height: 68px; padding: 0 20px; }
   .ares-hero-copy { width: 100%; margin: auto 0; padding: 70px 24px 100px; }
   .ares-hero-copy h1 { font-size: clamp(42px,11vw,64px); }
-  .ares-features { padding: 70px 20px 22px; }
-  .ares-features-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
-  .ares-feature-grid { grid-template-columns: 1fr; }
-  .ares-feature-card { min-height: 285px; }
-  .ares-feature-top { margin-bottom: 40px; }
-  .ares-footer { flex-direction: column; margin-top: 30px; }
 }
 @media (max-width: 420px) {
   .ares-brand { font-size: 10px; }
@@ -167,7 +143,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 }
 @media (prefers-reduced-motion: reduce) {
   .ares-hero-copy { animation: none; }
-  .ares-feature-art, .ares-start { transition: none; }
+  .ares-start { transition: none; }
   html { scroll-behavior: auto; }
 }
 html { scroll-behavior: smooth; }

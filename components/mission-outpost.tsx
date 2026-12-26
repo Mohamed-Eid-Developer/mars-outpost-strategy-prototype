@@ -34,6 +34,7 @@ export default function MissionOutpost({ resumeMission = false, newMission = fal
   const [difficulty, setDifficulty] = useState('Standard')
   const [mobileNav, setMobileNav] = useState(false)
   const initialized = useRef(false)
+  const lastSaveAt = useRef(0)
 
   useEffect(() => {
     if (initialized.current) return
@@ -65,11 +66,14 @@ export default function MissionOutpost({ resumeMission = false, newMission = fal
   const savePayload = useMemo(() => ({ mission, screen, audio, difficulty }), [mission, screen, audio, difficulty])
   useEffect(() => {
     if (!ready || !mission) return
+    const elapsed = Date.now() - lastSaveAt.current
+    const delay = lastSaveAt.current === 0 ? 350 : Math.max(0, 1000 - elapsed)
     const timeout = window.setTimeout(() => {
       const saved = writeLocalMissionSave(savePayload)
+      if (saved) lastSaveAt.current = Date.now()
       setSaveStatus(saved ? 'SAVED ON DEVICE' : 'LOCAL STORAGE UNAVAILABLE')
       if (!saved) flash('Progress could not be saved', 'This browser is blocking local storage. Keep this tab open to preserve your current run.', 'warn')
-    }, 350)
+    }, delay)
     return () => window.clearTimeout(timeout)
   }, [mission, ready, savePayload])
   const resetProgress = () => {
